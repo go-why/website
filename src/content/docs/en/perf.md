@@ -1,6 +1,7 @@
 ---
 title: "Performance"
 weight: 40
+status: "in-progress"
 ---
 
 Why compiles to C. The performance ceiling is that of C. This page shows where Why sits against C, and says plainly where it wins and where it loses. The reference figures come from the separate benchmark repository, and match the paper.

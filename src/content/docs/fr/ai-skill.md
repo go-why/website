@@ -1,6 +1,7 @@
 ---
 title: "Skill IA"
 weight: 50
+status: "published"
 ---
 
 # Skill IA — pourquoi et comment

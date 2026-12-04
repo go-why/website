@@ -1,6 +1,7 @@
 ---
 title: "Reference"
 weight: 20
+status: "published"
 ---
 
 The reference follows the order of `why.md`. Each page starts with the why of the concept, restates the sentence of the spec, a fragment, and the diagnostic when the construction is refused. A construction written but not yet compiled is marked `not in this version`.

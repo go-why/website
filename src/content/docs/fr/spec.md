@@ -1,6 +1,7 @@
 ---
 title: "Spécification"
 weight: 10
+status: "published"
 ---
 
 # Why — spec 0

@@ -1,0 +1,63 @@
+---
+import { getCollection } from 'astro:content';
+import Doc from '../../layouts/Doc.astro';
+
+const locale = 'fr';
+const norm = (id: string) => id.replace(/\/index(\.md)?$/, '').replace(/\.md$/, '');
+const name = (id: string) => norm(id).slice(locale.length + 1);
+const urlOf = (id: string) => `/${locale}/${name(id)}`;
+
+// Articles de premier niveau : on exclut la page d'accueil (index) et les
+// sous-pages de la référence (ref-01…ref-10), qui sont des chapitres de « Référence ».
+const all = (await getCollection('docs')).filter((d) => norm(d.id).startsWith(`${locale}/`));
+const articles = all
+  .filter((d) => name(d.id).split('/').length === 1)
+  .filter((d) => name(d.id) !== 'index')
+  .filter((d) => !name(d.id).startsWith('ref-'))
+  .sort((a, b) => a.data.weight - b.data.weight);
+
+const labels: Record<string, string> = {
+  published: 'Publié',
+  'in-progress': 'En cours',
+  draft: 'Brouillon',
+};
+const count = (s: string) => articles.filter((a) => a.data.status === s).length;
+
+// Petite accroche : premier paragraphe de texte du corps de l'article.
+function teaser(body: string, max = 210): string {
+  if (!body) return '';
+  const isText = (t: string) => t && !/^(#|```|>|[-*+]\s|\|)/.test(t) && t !== '---';
+  const clean = (s: string) => s.replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+  let started = false;
+  const para: string[] = [];
+  for (const line of body.split('\n')) {
+    const t = line.trim();
+    if (isText(t)) { started = true; para.push(t); }
+    else if (started) break;
+  }
+  const out = clean(para.join(' '));
+  if (!out) return '';
+  return out.length > max ? out.slice(0, max).replace(/\s+\S*$/, '') + '…' : out;
+}
+---
+<Doc locale="fr" title="Articles">
+  <h1>Articles</h1>
+  <p class="lead">L'ensemble des articles du site, avec leur statut — publiés, en cours d'écriture, ou en brouillon.</p>
+  <p class="hint">
+    {count('published')} publié{count('published') !== 1 ? 's' : ''} · {count('in-progress')} en cours · {count('draft')} brouillon{count('draft') !== 1 ? 's' : ''}
+  </p>
+  <ul class="art-list">
+    {articles.map((a) => {
+      const desc = a.data.description || teaser(a.body);
+      return (
+        <li class="art">
+          <div class="art-main">
+            <h2 class="art-title"><a href={urlOf(a.id)}>{a.data.title}</a></h2>
+            {desc ? <p class="art-desc">{desc}</p> : null}
+          </div>
+          <span class={`badge badge-${a.data.status}`}>{labels[a.data.status]}</span>
+        </li>
+      );
+    })}
+  </ul>
+</Doc>

@@ -1,6 +1,7 @@
 ---
 title: "AI Skill"
 weight: 50
+status: "published"
 ---
 
 # AI Skill — why and how

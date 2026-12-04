@@ -1,6 +1,7 @@
 ---
 title: "C-Package"
 weight: 25
+status: "published"
 ---
 
 # C-Package — Author's Guide

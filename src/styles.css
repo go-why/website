@@ -241,4 +241,59 @@ table.dl-table .act { text-align: right; white-space: nowrap; }
   .hero-text h1 { font-size: 1.8rem; }
 }
 
+/* ===== Page « Articles » ===== */
+.art-list { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+.art {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg-soft);
+  padding: 0.85rem 1.1rem;
+}
+.art:hover { border-color: var(--accent); }
+.art-main { min-width: 0; }
+.art-title { margin: 0 0 0.2rem; font-size: 1.15rem; }
+.art-title a { color: var(--fg); }
+.art-title a:hover { color: var(--accent); text-decoration: none; }
+.art-desc { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+.art-links { margin: 0.4rem 0 0; }
+.art-links a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+.art-links a:hover { text-decoration: underline; }
+.art .dl-btn { flex-shrink: 0; }
+.art-head { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.art-head .art-title { margin: 0; }
+
+/* badges de statut : publié / en cours / brouillon */
+.badge {
+  flex-shrink: 0; white-space: nowrap; align-self: center;
+  font-size: 0.74rem; font-weight: 600; letter-spacing: 0.02em;
+  padding: 0.22rem 0.62rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--muted); background: var(--bg);
+}
+.badge-published { color: var(--badge-pub); background: var(--badge-pub-bg); border-color: var(--badge-pub-bd); }
+.badge-in-progress { color: var(--badge-prog); background: var(--badge-prog-bg); border-color: var(--badge-prog-bd); }
+.badge-draft { color: var(--badge-draft); background: var(--badge-draft-bg); border-color: var(--badge-draft-bd); }
+
+/* couleurs sémantiques des badges (thème clair par défaut) */
+:root {
+  --badge-pub: #1f7a4d; --badge-pub-bg: #e9f7f0; --badge-pub-bd: #b9e2cd;
+  --badge-prog: #8a5a10; --badge-prog-bg: #fbf3e1; --badge-prog-bd: #ecd6a6;
+  --badge-draft: #8a4b1f; --badge-draft-bg: #f7ece4; --badge-draft-bd: #e6c8b2;
+}
+:root[data-theme="dark"] {
+  --badge-pub: #63d39a; --badge-pub-bg: #14241c; --badge-pub-bd: #2f5c44;
+  --badge-prog: #e6b566; --badge-prog-bg: #241e12; --badge-prog-bd: #5c4a24;
+  --badge-draft: #e09a6a; --badge-draft-bg: #251913; --badge-draft-bd: #5a3a24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --badge-pub: #63d39a; --badge-pub-bg: #14241c; --badge-pub-bd: #2f5c44;
+    --badge-prog: #e6b566; --badge-prog-bg: #241e12; --badge-prog-bd: #5c4a24;
+    --badge-draft: #e09a6a; --badge-draft-bg: #251913; --badge-draft-bd: #5a3a24;
+  }
+}
+
+@media (max-width: 640px) {
+  .art { flex-direction: column; align-items: flex-start; }
+  .badge { align-self: flex-start; }
+}
+
 

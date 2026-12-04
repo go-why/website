@@ -1,0 +1,30 @@
+---
+import { papers, type PaperStatus } from '../../data/papers';
+import Doc from '../../layouts/Doc.astro';
+
+const locale = 'en' as const;
+const rank: Record<PaperStatus, number> = { published: 0, 'in-progress': 1, draft: 2 };
+const labels: Record<PaperStatus, string> = { published: 'Published', 'in-progress': 'In progress', draft: 'Draft' };
+const list = papers
+  .map((p) => ({ id: p.id, status: p.status, ...p[locale] }))
+  .sort((a, b) => rank[a.status] - rank[b.status]);
+---
+<Doc locale="en" title="Papers">
+  <h1>Papers</h1>
+  <p class="lead">Papers about Why, available as downloadable PDFs.</p>
+  <ul class="art-list">
+    {list.map((p) => (
+      <li class="art">
+        <div class="art-main">
+          <div class="art-head">
+            <h2 class="art-title">{p.title}</h2>
+            <span class={`badge badge-${p.status}`}>{labels[p.status]}</span>
+          </div>
+          <p class="art-desc">{p.desc}</p>
+          {p.online ? <p class="art-links"><a href={p.online}>Read online →</a></p> : null}
+        </div>
+        <a class="dl-btn" href={p.file} download>⬇ PDF</a>
+      </li>
+    ))}
+  </ul>
+</Doc>

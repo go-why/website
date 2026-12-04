@@ -11,6 +11,8 @@ const siteTitle = 'Why';
 const langLabel = locale === 'fr' ? 'Français' : 'English';
 const dlUrl = locale === 'fr' ? '/fr/telechargement' : '/en/download';
 const dlLabel = locale === 'fr' ? 'Téléchargement' : 'Download';
+const papersUrl = locale === 'fr' ? '/fr/papiers' : '/en/papers';
+const papersLabel = locale === 'fr' ? 'Papiers' : 'Papers';
 const norm = (id: string) => id.replace(/\/index(\.md)?$/, '').replace(/\.md$/, '');
 const name = (id: string) => norm(id).slice(locale.length + 1);
 const urlOf = (id: string) => `/${locale}/${name(id)}`;
@@ -88,6 +90,8 @@ const active = (u: string) => cur === u || cur.startsWith(u + '/');
       <aside class="nav">
         <ul>
           <li class="dl-item"><a href={dlUrl} class={active(dlUrl) ? 'on' : ''}>⬇ {dlLabel}</a></li>
+          <li><a href={`/${locale}/articles`} class={active(`/${locale}/articles`) ? 'on' : ''}>Articles</a></li>
+          <li><a href={papersUrl} class={active(papersUrl) ? 'on' : ''}>{papersLabel}</a></li>
           {nav.map((item) => (
             <>
               <li><a href={item.url} class={active(item.url) ? 'on' : ''}>{item.title}</a></li>

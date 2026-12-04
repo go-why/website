@@ -1,6 +1,7 @@
 ---
 title: "Paquet C"
 weight: 25
+status: "published"
 ---
 
 # Paquet C — Guide de l'auteur

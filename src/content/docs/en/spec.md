@@ -1,6 +1,7 @@
 ---
 title: "The Spec"
 weight: 10
+status: "published"
 ---
 
 # Why — spec 0

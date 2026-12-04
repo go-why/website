@@ -1,6 +1,7 @@
 ---
 title: "Référence"
 weight: 20
+status: "published"
 ---
 
 # Référence

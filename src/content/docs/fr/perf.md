@@ -1,6 +1,7 @@
 ---
 title: "Performance"
 weight: 40
+status: "in-progress"
 ---
 
 Why compile en C. Le plafond de performance est celui du C. Cette page montre où Why se situe face au C, et dit clairement où il gagne et où il perd. Les chiffres de référence sont ceux du dépôt de benchmark séparé, et correspondent à l'article.
