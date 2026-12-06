@@ -13,11 +13,11 @@ The one added idea — the only one — is the `arena` block. The author names t
 | `.wo` | The binary or the library that `why build` produces. |
 | `.oo` | A document. Loaded by a program, not compiled. |
 
-The binary is called `why`. The spec that is the reference is [why.md](why.md).
+The binary is called `why`. The spec that is the reference is `why.md`.
 
 ## The why
 
-The language is called Why because each concept states its reason. The rule decides; the reason explains. It is written in [why.md](why.md), at the start of each section, and restated here.
+The language is called Why because each concept states its reason. The rule decides; the reason explains. It is written in `why.md`, at the start of each section, and restated here.
 
 ### Three files
 
@@ -126,7 +126,7 @@ Three texts have three roles.
 
 **The tour** makes a construction run, one page at a time, on the already-compiled subset.
 
-**The reference** is written to be read. It follows the order of `why.md`. Each page starts with the why of the concept, then restates the sentence of the spec, a fragment of the tour or of `testdata/`, and the diagnostic when the construction is refused. A construction written but not yet compiled is marked `not in this version`. Files, the network, JSON and formatting are a library; they do not enter the reference of the language. See [ref/](ref/README.md).
+**The reference** is written to be read. It follows the order of `why.md`. Each page starts with the why of the concept, then restates the sentence of the spec, a fragment of the tour or of `testdata/`, and the diagnostic when the construction is refused. A construction written but not yet compiled is marked `not in this version`. Files, the network, JSON and formatting are a library; they do not enter the reference of the language. See [ref/](ref).
 
 ### State of this version
 

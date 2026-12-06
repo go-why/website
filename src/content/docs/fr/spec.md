@@ -477,6 +477,8 @@ Une `string` passée à C est le pointeur des octets, puis leur nombre. Why n'aj
 Un `[]u8` passé à C est le pointeur des octets, puis leur nombre. Ces octets survivent à l'appel, sur la pile ou dans une arène. C écrit dedans. Il ne les alloue pas.
 Une `string` ou un `[]u8` rendu par C est le pointeur des octets, puis leur nombre. Why en fait une valeur. Il n'ajoute pas l'octet nul et ne rattache pas ces octets à une arène. La fonction C ne rend pas un pointeur pris sur un argument.
 
+Le format d'un paquet C (layout, `link`, build, template) est dans [c-paquet](c-paquet).
+
 ## 10. Produit
 
 Pourquoi. Le `.wo` est un binaire natif, sans runtime Why. `why run` sur un répertoire compile et lance. `why run monde.oo` peut passer un document au `.wo` déjà là. Éditer ce fichier ne recompile pas le programme.
@@ -503,7 +505,7 @@ Sans ce `.wo`, le message est `il manque le .wo`. Sans le fichier, le message es
 L'interpréteur ouvre ce chemin. Sans argument, il ouvre le fichier `data`.
 Le `.oo` n'est pas lié dans le `.wo`. Le remplacer ne recompile pas le programme. Cette commande est une possibilité. Le langage ne la rend pas obligatoire.
 
-`why play` sert une page locale. Chaque page est un fragment avec un `main` ; le résultat est le code de sortie, ou le diagnostic.
+`why play` sert une page locale. L'adresse est optionnelle : `why play [ip:port]`. Sans elle, elle écoute sur `127.0.0.1:8742`. Chaque page est un fragment avec un `main` ; le résultat est le code de sortie, ou le diagnostic.
 Le fragment est seul : il n'y a pas de répertoire à importer. Le seul paquet visible est le paquet fixe `lib`, sans `main`, importé par le chemin `lib`. `lib.Reponse()` appelle la fonction exportée par son qualificateur, et sort 42. `lib.Lire(doc)` charge un fichier fixé dans une tranche née dans l'arène `doc`, et `lib.Octets(buf)` somme les octets. Code de sortie 42. Le chemin n'est pas un paramètre : le paquet lit le fichier `data` du dossier de l'épreuve, et rien d'autre. Il n'est pas le paquet `fichier` de `lib-spec.md`.
 Ce qui reste refusé : un nom minuscule de l'autre paquet, `basse : minuscule, pas visible hors du paquet` ; un champ, une méthode, un nom de struct venu de l'autre paquet. Seule la fonction exportée du premier niveau franchit la frontière.
 
@@ -572,7 +574,7 @@ Les méthodes (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) enregistrent de
 `rect(x, y, w, h)`, `text(x, y, texte)`, `frame(x, y, w, h)`, `hit(x, y, w, h)`, `chrome(n)`, `card(x, y)`.
 Les ordres se rejouent dans l'ordre de l'appel.
 
-Une erreur est une panne de l'hôte : slot absent, mauvais nombre d'arguments, division par zéro, appel plus profond que 48. Le programme ne la rattrape pas.
+Une erreur est une panne de l'hôte : slot absent, objet absent, méthode absente, mauvais nombre d'arguments, élément absent, hors liste, division par zéro, appel plus profond que 48, if attend un booléen, genres différents, cible d'écriture. Le programme ne la rattrape pas.
 
 `image.oo` réutilise la grammaire des énoncés, une ligne par slot vivant.
 Ce n'est pas un second langage. C'est la copie écrite, si l'hôte sauve.

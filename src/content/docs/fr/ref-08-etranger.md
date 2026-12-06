@@ -115,4 +115,4 @@ Les fichiers `.cc`, `.cpp`, `.cxx` doivent porter `extern "C"` sur leurs fonctio
 
 ### Référence
 
-La spécification complète est dans `c-paquet.md` à la racine du repo. Le guide de l'auteur est dans [Paquet C](c-paquet.md).
+La spécification complète est dans `c-paquet.md` à la racine du repo. Le guide de l'auteur est dans [Paquet C](c-paquet).

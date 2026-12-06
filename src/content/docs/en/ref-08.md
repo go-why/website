@@ -113,4 +113,4 @@ The most specific code first, then the catch-all `h < 0`.
 
 ### Reference
 
-The full specification is in `c-paquet.md` at the repo root. The author's guide is in [C-Package](c-paquet.md).
+The full specification is in `c-paquet.md` at the repo root. The author's guide is in [C-Package](c-paquet).

@@ -12,13 +12,13 @@ Les fichiers, le réseau, le JSON et le formatage sont une bibliothèque ; ils n
 
 | # | Page |
 |---|---|
-| 1 | [Lexique](01-lexique.md) |
-| 2 | [Valeurs](02-valeurs.md) |
-| 3 | [Mémoire](03-memoire.md) |
-| 4 | [Fonctions et méthodes](04-fonctions.md) |
-| 5 | [Interfaces et composition](05-interfaces.md) |
-| 6 | [Erreurs](06-erreurs.md) |
-| 7 | [Concurrence](07-concurrence.md) |
-| 8 | [Étranger](08-etranger.md) |
-| 9 | [Produit](09-produit.md) |
-| 10 | [Document](10-document.md) |
+| 1 | [Lexique](ref-01-lexique) |
+| 2 | [Valeurs](ref-02-valeurs) |
+| 3 | [Mémoire](ref-03-memoire) |
+| 4 | [Fonctions et méthodes](ref-04-fonctions) |
+| 5 | [Interfaces et composition](ref-05-interfaces) |
+| 6 | [Erreurs](ref-06-erreurs) |
+| 7 | [Concurrence](ref-07-concurrence) |
+| 8 | [Étranger](ref-08-etranger) |
+| 9 | [Produit](ref-09-produit) |
+| 10 | [Document](ref-10-document) |

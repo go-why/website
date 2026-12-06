@@ -477,6 +477,8 @@ A `string` passed to C is the pointer to the bytes, then their count. Why does n
 A `[]u8` passed to C is the pointer to the bytes, then their count. These bytes survive the call, on the stack or in an arena. C writes into them. It does not allocate them.
 A `string` or a `[]u8` returned by C is the pointer to the bytes, then their count. Why makes a value of it. It does not add the null byte and does not attach these bytes to an arena. The C function does not return a pointer taken on an argument.
 
+The format of a C package (layout, `link`, build, template) is in [c-paquet](c-paquet).
+
 ## 10. Product
 
 Why. The `.wo` is a native binary, without a Why runtime. `why run` on a directory compiles and runs. `why run monde.oo` may pass a document to the `.wo` already there. Editing that file does not recompile the program.
@@ -499,7 +501,7 @@ Without this `.wo`, the message is `il manque le .wo`. Without the file, the mes
 The interpreter opens this path. Without an argument, it opens the file `data`.
 The `.oo` is not linked in the `.wo`. Replacing it does not recompile the program. This command is a possibility. The language does not make it mandatory.
 
-`why play` serves a local page. Each page is a fragment with a `main`; the result is the exit code, or the diagnostic.
+`why play` serves a local page. The address is optional: `why play [ip:port]`. Without it, it listens on `127.0.0.1:8742`. Each page is a fragment with a `main`; the result is the exit code, or the diagnostic.
 The fragment is alone: there is no directory to import. The only visible package is the fixed package `lib`, without `main`, imported by the path `lib`. `lib.Reponse()` calls the function exported by its qualifier, and exits 42. `lib.Lire(doc)` loads a fixed file into a slice born in the arena `doc`, and `lib.Octets(buf)` sums the bytes. Exit code 42. The path is not a parameter: the package reads the `data` file of the proof's folder, and nothing else. It is not the `fichier` package of `lib-spec.md`.
 What stays refused: a lowercase name of the other package, `basse : lowercase, not visible outside the package`; a field, a method, a struct name from the other package. Only the first-level exported function crosses the boundary.
 
@@ -568,7 +570,7 @@ The methods (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) record orders the
 `rect(x, y, w, h)`, `text(x, y, texte)`, `frame(x, y, w, h)`, `hit(x, y, w, h)`, `chrome(n)`, `card(x, y)`.
 The orders are replayed in the order of the call.
 
-An error is a host fault: absent slot, wrong number of arguments, division by zero, call deeper than 48. The program does not catch it.
+An error is a host fault: `slot absent` (absent slot), `objet absent` (absent object), `méthode absente` (absent method), `mauvais nombre d'arguments` (wrong number of arguments), `élément absent` (absent element), `hors liste` (out of list), `division par zéro` (division by zero), `appel plus profond que 48` (call deeper than 48), `if attend un booléen` (if expects a boolean), `genres différents` (different kinds), `cible d'écriture` (write target). The program does not catch it.
 
 `image.oo` reuses the grammar of the statements, one line per living slot.
 It is not a second language. It is the written copy, if the host saves.

@@ -10,13 +10,13 @@ Files, the network, JSON and formatting are a library; they do not enter the ref
 
 | # | Page |
 |---|---|
-| 1 | [Lexicon](01) |
-| 2 | [Values](02) |
-| 3 | [Memory](03) |
-| 4 | [Functions and methods](04) |
-| 5 | [Interfaces and composition](05) |
-| 6 | [Errors](06) |
-| 7 | [Concurrency](07) |
-| 8 | [Foreign](08) |
-| 9 | [Product](09) |
-| 10 | [Document](10) |
+| 1 | [Lexicon](ref-01) |
+| 2 | [Values](ref-02) |
+| 3 | [Memory](ref-03) |
+| 4 | [Functions and methods](ref-04) |
+| 5 | [Interfaces and composition](ref-05) |
+| 6 | [Errors](ref-06) |
+| 7 | [Concurrency](ref-07) |
+| 8 | [Foreign](ref-08) |
+| 9 | [Product](ref-09) |
+| 10 | [Document](ref-10) |

@@ -33,8 +33,8 @@ object MillIn : Stack
 
 > The canvas is not built by the program. The host passes it to `draw`. The methods (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) record orders the host replays. They return `nothing`.
 
-> An error is a host fault: absent slot, wrong number of arguments, division by zero, call deeper than 48. The program does not catch it.
+> An error is a host fault: `slot absent` (absent slot), `objet absent` (absent object), `méthode absente` (absent method), `mauvais nombre d'arguments` (wrong number of arguments), `élément absent` (absent element), `hors liste` (out of list), `division par zéro` (division by zero), `appel plus profond que 48` (call deeper than 48), `if attend un booléen` (if expects a boolean), `genres différents` (different kinds), `cible d'écriture` (write target). The program does not catch it.
 
-**Diagnostic.** `slot absent` — reading a slot that does not exist. `arguments : n` — wrong number of arguments. `division par zéro` — dividing by zero. `profondeur` — a call deeper than 48.
+**Diagnostic.** `slot absent` (absent slot) — reading a slot the document does not have. `objet absent` (absent object) — calling on an object without that name. `méthode absente` (absent method) — calling a method the document does not have. `mauvais nombre d'arguments` (wrong number of arguments) — the call, or the primitive, does not have the number of arguments expected. `élément absent` (absent element) — `remove` on an element the list does not have. `hors liste` (out of list) — `at` outside the bounds of the list. `division par zéro` (division by zero) — dividing by zero. `appel plus profond que 48` (call deeper than 48) — the calls go too deep. `if attend un booléen` (if expects a boolean) — the condition of an `if` is not a boolean. `genres différents` (different kinds) — an operator or a comparison carries two different kinds. `cible d'écriture` (write target) — the left of an assignment is neither a name, nor a path starting from a name.
 
 **Not in this version.** The pointer, the allocation, the concurrency, the class, the generic in a document.

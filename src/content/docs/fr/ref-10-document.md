@@ -35,8 +35,8 @@ object MillIn : Stack
 
 > Le canevas n'est pas construit par le programme. L'hôte le passe à `draw`. Les méthodes (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) enregistrent des ordres que l'hôte rejoue. Elles rendent `nothing`.
 
-> Une erreur est une panne de l'hôte : slot absent, mauvais nombre d'arguments, division par zéro, appel plus profond que 48. Le programme ne la rattrape pas.
+> Une erreur est une panne de l'hôte : slot absent, objet absent, méthode absente, mauvais nombre d'arguments, élément absent, hors liste, division par zéro, appel plus profond que 48, if attend un booléen, genres différents, cible d'écriture. Le programme ne la rattrape pas.
 
-**Diagnostic.** `slot absent` — lire un slot qui n'existe pas. `arguments : n` — mauvais nombre d'arguments. `division par zéro` — diviser par zéro. `profondeur` — appel plus profond que 48.
+**Diagnostic.** `slot absent` — lire un slot que le document n'a pas. `objet absent` — appeler sur un objet sans ce nom. `méthode absente` — appeler une méthode que le document n'a pas. `mauvais nombre d'arguments` — l'appel, ou la primitive, n'a pas le nombre d'arguments attendu. `élément absent` — `remove` sur un élément que la liste n'a pas. `hors liste` — `at` hors des bornes de la liste. `division par zéro` — diviser par zéro. `appel plus profond que 48` — les appels vont trop loin. `if attend un booléen` — la condition d'un `if` n'est pas un booléen. `genres différents` — un opérateur ou une comparaison porte deux genres différents. `cible d'écriture` — la gauche d'une assignation n'est ni un nom, ni un chemin qui part d'un nom.
 
 **Pas dans cette version.** Le pointeur, l'allocation, la concurrence, la classe, le générique dans un document.

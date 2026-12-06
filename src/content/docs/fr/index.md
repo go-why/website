@@ -15,11 +15,11 @@ L'idée ajoutée — la seule — est le bloc `arena`. L'auteur nomme l'accolade
 | `.wo` | Le binaire ou la bibliothèque que `why build` produit. |
 | `.oo` | Un document. Chargé par un programme, pas compilé. (Pas encore implémenté.) |
 
-Le binaire s'appelle `why`. La spécification qui fait référence est [why.md](why.md).
+Le binaire s'appelle `why`. La spécification qui fait référence est `why.md`.
 
 ## Le why
 
-Le langage s'appelle Why parce que chaque concept dit sa raison. La règle tranche ; la raison explique. Elle est écrite dans [why.md](why.md), au début de chaque section, et reprise ici.
+Le langage s'appelle Why parce que chaque concept dit sa raison. La règle tranche ; la raison explique. Elle est écrite dans `why.md`, au début de chaque section, et reprise ici.
 
 ### Trois fichiers
 
@@ -128,7 +128,7 @@ Trois textes ont trois rôles.
 
 **Le tour** fait exécuter une construction, une page à la fois, sur le sous-ensemble déjà compilé.
 
-**La référence** s'écrit pour être lue. Elle suit l'ordre de `why.md`. Chaque page commence par le why du concept, puis reprend la phrase de la spec, un fragment du tour ou de `testdata/`, et le diagnostic quand la construction est refusée. Une construction écrite mais pas encore compilée est marquée `pas dans cette version`. Les fichiers, le réseau, le JSON et le formatage sont une bibliothèque ; ils n'entrent pas dans la référence du langage. Voir [ref/](ref/README.md).
+**La référence** s'écrit pour être lue. Elle suit l'ordre de `why.md`. Chaque page commence par le why du concept, puis reprend la phrase de la spec, un fragment du tour ou de `testdata/`, et le diagnostic quand la construction est refusée. Une construction écrite mais pas encore compilée est marquée `pas dans cette version`. Les fichiers, le réseau, le JSON et le formatage sont une bibliothèque ; ils n'entrent pas dans la référence du langage. Voir [ref/](ref).
 
 ### État de cette version
 

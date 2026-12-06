@@ -253,4 +253,4 @@ Les trois paquets de test :
 
 ## Référence
 
-La spécification complète est dans `c-paquet.md` à la racine du repo. La référence du langage est dans [Étranger](ref-08-etranger.md).
+La spécification complète est dans `c-paquet.md` à la racine du repo. La référence du langage est dans [Étranger](ref-08-etranger).
