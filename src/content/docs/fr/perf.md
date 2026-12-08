@@ -23,11 +23,11 @@ C'est le même état que dans l'article. Quatre questions :
 
 Il n'existe pas encore de **preuve de (E)** : la sûreté est couverte par la suite de tests, pas par un théorème. C'est une limite assumée, pas un oubli.
 
-## L'allocateur, premier chantier
+## L'allocateur, un écart de design
 
 L'environnement d'exécution tient dans un en-tête de **934 lignes** : allocation par avancement de curseur, blocs de **4096 octets** recyclés dans un pool local au thread, pool de `min(cpus, 8)` threads de travail et canaux bornés. À la sortie d'un bloc, le code émis ferme les canaux, attend les tâches, exécute les `defer`, libère les gardes, puis appelle `why_arena_free`.
 
-Le cycle d'allocation par région coûte encore entre **1,33×** (4 Ko mis en pool) et **1,4–1,9×** (64 Ko libérés) face à `malloc`/`free`. C'est le premier chantier d'optimisation désigné par les mesures.
+Le cycle d'allocation par région coûte encore entre **1,33×** (4 Ko mis en pool) et **1,4–1,9×** (64 Ko libérés) face à `malloc`/`free`. C'est un écart inhérent au design — span contigu, sans champ capacité — et non un chantier ouvert : les pistes d'optimisation essayées régressent ou cassent le contrat, et le seul levier restant, un champ capacité dans `why_slice`, est un choix de design refusé.
 
 ## Course préliminaire inter-langages
 
