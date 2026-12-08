@@ -34,7 +34,7 @@ const skill = {
   ],
 };
 ---
-<Doc locale="en" title="Download">
+<Doc locale="en" title="Download" layout="page">
   <p class="lead">
     Native binary, statically compiled (CGO disabled), no Why runtime.
     Each binary is provided as a <code>.zip</code>: pick your system and architecture,
@@ -53,7 +53,7 @@ const skill = {
     <>
       <h2>{toolTitle[tool]}</h2>
       <p>{toolDesc[tool]}</p>
-      <table class="dl-table">
+      <div class="twrap"><table class="dl-table">
         <thead>
           <tr>
             <th>OS</th>
@@ -74,7 +74,7 @@ const skill = {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   ))}
 
@@ -104,7 +104,7 @@ cp why "$HOME/.local/bin/"
     generated code compiles on the first try. Install it in your agent’s skills folder,
     or read it to learn the idioms. See also the <a href="/en/ai-skill">AI Skill page</a>.
   </p>
-  <table class="dl-table">
+  <div class="twrap"><table class="dl-table">
     <thead>
       <tr>
         <th>File</th>
@@ -125,7 +125,7 @@ cp why "$HOME/.local/bin/"
         </tr>
       ))}
     </tbody>
-  </table>
+  </table></div>
   <h3>Install the skill</h3>
   <p>The <code>.zip</code> contains a ready-to-use <code>why-lang/</code> folder (<code>SKILL.md</code> + <code>examples/*.wc</code>): unzip it, then copy it into your agent’s skills folder.</p>
   <pre><code># macOS / Linux

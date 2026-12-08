@@ -40,7 +40,7 @@ function teaser(body: string, max = 210): string {
   return out.length > max ? out.slice(0, max).replace(/\s+\S*$/, '') + '…' : out;
 }
 ---
-<Doc locale="en" title="Articles">
+<Doc locale="en" title="Articles" layout="page">
   <h1>Articles</h1>
   <p class="lead">All of the site's articles, with their status — published, in progress, or draft.</p>
   <p class="hint">

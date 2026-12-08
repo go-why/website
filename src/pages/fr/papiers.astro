@@ -9,7 +9,7 @@ const list = papers
   .map((p) => ({ id: p.id, status: p.status, ...p[locale] }))
   .sort((a, b) => rank[a.status] - rank[b.status]);
 ---
-<Doc locale="fr" title="Papiers">
+<Doc locale="fr" title="Papiers" layout="page">
   <h1>Papiers</h1>
   <p class="lead">Les papiers sur Why, téléchargeables en PDF.</p>
   <ul class="art-list">

@@ -4,42 +4,78 @@ import Doc from '../../layouts/Doc.astro';
 
 const norm = (id: string) => id.replace(/\/index(\.md)?$/, '').replace(/\.md$/, '');
 const entry = (await getCollection('docs')).find((d) => norm(d.id) === 'en');
-if (!entry) throw new Error("page 'en/index' introuvable");
+if (!entry) throw new Error("page 'en/index' not found");
 const { Content } = await render(entry);
 ---
-<Doc locale="en" title={entry.data.title}>
-  <div class="hero">
-    <img class="hero-img" src="/mascot.jpg" alt="Cream ermine mascot" width="220" height="330" loading="eager" />
-    <div class="hero-text">
+<Doc locale="en" title={entry.data.title} layout="landing">
+  <section class="hero">
+    <div class="hero-content">
+      <p class="kicker">Systems language · statically compiled</p>
       <h1>Why</h1>
       <p class="lead">A small, fast language for systems programming.
       Statically compiled, no runtime — one binary, ready to go.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://play.why.noematic.eu">Try the tour</a>
+        <a class="btn" href="/en/download">Download</a>
+        <a class="btn" href="/paper/why-overview-en.pdf" download>Read the paper</a>
+      </div>
+      <div class="hero-badges">
+        <span>no runtime</span>
+        <span>one binary</span>
+        <span>macOS · Linux · Windows</span>
+      </div>
     </div>
+    <div class="hero-visual">
+      <div class="stage">
+        <img src="/mascot-stage.png" alt="Mascot: the cream ermine" width="400" height="400" loading="eager" />
+      </div>
+      <p class="stage-caption">The cream ermine, Why's mascot</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Try it</h2>
+      <p>
+        The tour runs in the browser: each page launches a fragment and shows the exit code, or the diagnostic.
+        The project is not open source for now. A question, or an interest in the code:
+        <a href="mailto:contact@noematic.eu">contact@noematic.eu</a>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://play.why.noematic.eu">Open the tour</a>
+        <a class="btn" href="https://defi.why.noematic.eu">Challenges</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Download</h2>
+      <p>
+        Native binary, statically compiled, no runtime — one <code>.zip</code> per system and architecture
+        (macOS, Linux, Windows · arm64, amd64), for the <code>why</code> compiler and the <code>why-lsp</code> language server.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/en/download">See the binaries</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>The paper</h2>
+      <p>
+        The paper presents the model, the interprocedural analysis of storage effects, and a first state of the
+        measurements: 76 regression programs pass, and the median Why/C ratio across 46 integer compute kernels
+        is about 1.01.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="/paper/why-overview-en.pdf" download>Download the paper (PDF)</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="prose">
+    <Content />
   </div>
-  <div class="callout">
-    <strong>Try it</strong>
-    <p>
-      The tour runs in the browser: each page launches a fragment and shows the exit code, or the diagnostic.
-      The project is not open source for now. A question, or an interest in the code:
-      <a href="mailto:contact@noematic.eu">contact@noematic.eu</a>.
-    </p>
-    <a class="btn" href="https://play.why.noematic.eu">Open the tour</a>
-    <a class="btn" href="https://defi.why.noematic.eu">Challenges</a>
-  </div>
-  <div class="callout">
-    <strong>Download</strong>
-    <p>
-      Native binary, statically compiled, no runtime — one <code>.zip</code> per system and architecture
-      (macOS, Linux, Windows · arm64, amd64), for the <code>why</code> compiler and the <code>why-lsp</code> language server.
-    </p>
-    <a class="btn" href="/en/download">See the binaries</a>
-  </div>
-  <div class="callout">
-    <strong>The paper</strong>
-    <p>
-      The paper presents the model, the interprocedural analysis of storage effects, and a first state of the measurements: 76 regression programs pass, and the median Why/C ratio across 46 integer compute kernels is about 1.01.
-    </p>
-    <a class="btn" href="/paper/why-overview-en.pdf" download>Download the paper (PDF)</a>
-  </div>
-  <Content />
 </Doc>

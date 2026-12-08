@@ -34,7 +34,7 @@ const skill = {
   ],
 };
 ---
-<Doc locale="fr" title="Téléchargement">
+<Doc locale="fr" title="Téléchargement" layout="page">
   <p class="lead">
     Binaire natif, compilé de façon statique (CGO désactivé), sans runtime Why.
     Chaque binaire est fourni en <code>.zip</code> : choisissez votre système et votre architecture,
@@ -53,7 +53,7 @@ const skill = {
     <>
       <h2>{toolTitle[tool]}</h2>
       <p>{toolDesc[tool]}</p>
-      <table class="dl-table">
+      <div class="twrap"><table class="dl-table">
         <thead>
           <tr>
             <th>Système</th>
@@ -74,7 +74,7 @@ const skill = {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   ))}
 
@@ -104,7 +104,7 @@ cp why "$HOME/.local/bin/"
     généré compile du premier coup. Installez-la dans le dossier des skills de votre agent,
     ou lisez-la pour apprendre les idiomes. Voir aussi la <a href="/fr/ai-skill">page Skill IA</a>.
   </p>
-  <table class="dl-table">
+  <div class="twrap"><table class="dl-table">
     <thead>
       <tr>
         <th>Fichier</th>
@@ -125,7 +125,7 @@ cp why "$HOME/.local/bin/"
         </tr>
       ))}
     </tbody>
-  </table>
+  </table></div>
   <h3>Installer la skill</h3>
   <p>Le <code>.zip</code> contient un dossier <code>why-lang/</code> prêt à l’emploi (<code>SKILL.md</code> + <code>examples/*.wc</code>) : décompressez, puis copiez-le dans le dossier des skills de votre agent.</p>
   <pre><code># macOS / Linux
