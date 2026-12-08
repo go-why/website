@@ -57,6 +57,10 @@ chan select case import entree sortie garde
 
 The import line is `import "path" name`. The path is the directory of the imported package, relative to the importing directory. The name is the one under which the package is seen. An exported name starts with a capital; a lowercase name from another package is refused: `basse : lowercase, not visible outside the package`. Two imports of the same name are an error. An import cycle is an error. An imported package that has a `main` is refused: `import lib : the package has a main`. In the package, the lowercase stays visible: it is the same namespace.
 
+The API of a package is what it exports: its first-level functions, its structs, its interfaces, and the methods of each exported struct. An exported type crosses the boundary and is named here as it is written there: `Fd`, not `lib.Fd`. Its method is called on the value, its field is read, it is passed as a parameter, and a local struct satisfies an imported interface when its methods match. `name := Type` declares the zero value of an imported type as that of a local type. A generic model does not cross: one of its instances would have nowhere to be declared in the importing package. `lib.Pile[int]` is `%s : a package has no field, Pile is a name of its API`. A package does not gain a method on a type of another package: `Fd : a package does not gain a method on a type of another package`. A package that imports another sees its types in its own signatures: the interface of a package names the type of the package it imports.
+
+Two packages may export the same type name. The bare name then has no single owner: it is absent from the tables, and `Fd` is `Fd inconnu`. The functions of both packages still cross, each under its qualifier — that is what a shared name is for.
+
 `:=` declares. `=` assigns. `==` compares.
 The type follows the name, in a parameter as in a field. Several names of the same type share the type: `a, b int`. The comma between names is the list; the comma between lists is the separator of the groups. The result follows the parameters.
 
@@ -503,7 +507,7 @@ The `.oo` is not linked in the `.wo`. Replacing it does not recompile the progra
 
 `why play` serves a local page. The address is optional: `why play [ip:port]`. Without it, it listens on `127.0.0.1:8742`. Each page is a fragment with a `main`; the result is the exit code, or the diagnostic.
 The fragment is alone: there is no directory to import. The only visible package is the fixed package `lib`, without `main`, imported by the path `lib`. `lib.Reponse()` calls the function exported by its qualifier, and exits 42. `lib.Lire(doc)` loads a fixed file into a slice born in the arena `doc`, and `lib.Octets(buf)` sums the bytes. Exit code 42. The path is not a parameter: the package reads the `data` file of the proof's folder, and nothing else. It is not the `fichier` package of `lib-spec.md`.
-What stays refused: a lowercase name of the other package, `basse : lowercase, not visible outside the package`; a field, a method, a struct name from the other package. Only the first-level exported function crosses the boundary.
+What stays refused: a lowercase name of the other package, `basse : lowercase, not visible outside the package`. This package exports functions only: it has no struct and no interface to cross. The API of a package is read higher up, at the import line.
 
 ## 11. The `.oo` document
 

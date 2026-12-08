@@ -13,7 +13,7 @@ Chaque paquet dit son why. La règle du langage reste dans `why.md`.
 Ces paquets parlent au système. Ils ajoutent des valeurs faites des types du langage. Ils n'ajoutent pas un genre.
 Ils ne sont pas la machine du document `.oo`. `Part`, `Window` et `Desk` restent dans le prototype SemCards, s'il charge un `.oo`.
 
-Les essais qui compilent aujourd'hui sont dans `why-libs`, à côté de ce dépôt.
+Les essais qui compilent aujourd'hui sont dans `why-libs`, à côté de ce dépôt : `libs/` porte les cinq paquets, `application/` le `main` qui les importe, `paquet/` l'épreuve à un seul répertoire d'avant le découpage.
 `extern` prend et rend `string` et `[]u8`, en plus de `int`. Les essais de `why-libs` ne voient encore que des handles.
 Ces essais ne s'appellent pas `Read`. Les paquets de ce fichier attendent leurs fonctions.
 
@@ -27,8 +27,9 @@ Pourquoi. Le système a une seule façade, `os`. Les quatre autres paquets parle
 Une librairie Why est un répertoire, donc un paquet, sans `main`. Le `.wo` est une lib.
 Le programme qui s'en sert a le `main`. Il lie ces libs. Le format reste un seul fichier, sans runtime Why.
 
-Tant que `import` n'est pas compilé, une épreuve tient dans un seul répertoire : les `.wc`, le `.c`, et le `main`. Les noms ne s'y répètent pas.
-Le découpage en paquets date du jour où `import` compile. Ce jour-là, `why build` compile aussi les `.c` des paquets importés et les lie au binaire. Une lib `.wo` seule ne contient pas la façade.
+`import` compile. Le découpage existe : `why-libs/libs` porte les cinq paquets, `why-libs/application` porte le `main` qui les importe. `why build` compile les `.c` des paquets importés et les lie au binaire ; une lib `.wo` seule ne contient pas la façade.
+
+Un type importé se nomme par son nom nu — `Fd`, pas `os.Fd` — ; une fonction importée se nomme par son qualificateur — `os.Open`. Le parseur refuse le qualificateur sur un type. Un paquet qui importe un autre voit ses types dans ses propres signatures : c'est le cas de `libs/serveur`, dont l'interface `Responder` nomme le `Fd` de `libs/os`.
 
 Cinq paquets. Une seule façade.
 
@@ -287,7 +288,7 @@ Chaque cran a son épreuve. L'épreuve lance le `.wo` et regarde le code de sort
 4. `ReadLine`, avec un tube. Le mode brut a une épreuve qui restaure l'état même si le programme s'arrête par `defer`.
 5. `Exchange` et `Serve` en clair, sur `127.0.0.1`, dans la même épreuve. Le code de sortie est l'état lu par `Status`.
 6. La ligne de lien TLS. `DialTls` et `AcceptTls`. L'épreuve `testdata/tls` est celle de `Serve` : `ServeConn`, deux clients, somme 42. `ServeTls`, la boucle sans fin, n'est pas dans cette épreuve.
-7. `import`, les cinq répertoires, et les `.c` des paquets importés liés au binaire.
+7. `import`, les cinq répertoires, et les `.c` des paquets importés liés au binaire. Fait : `why-libs/libs` et `why-libs/application`, épreuve `why-libs/preuve.sh` — dix lignes, dont `tube application 42`.
 8. `thread`. `Serve` passe à un fil par connexion. L'épreuve lance deux clients ensemble et rend la somme des deux états.
 9. `Seek` et `Tell`. Ce cran suit `Open` et `(Fd) Read`. Il ne suit pas `fichier.Read`. Épreuve : ouvrir un fichier fixé, poser au milieu, lire la fin. La somme des octets lus est le code de sortie.
 10. Somme en N fils. Ce cran suit `Seek`. `thread` est déjà compilé. Il n'attend pas `select`, `freeze`, `arena shared`, ni `Serve`. Le fichier, les bornes sur l'octet 10 et les envois d'`int` sont au §7 de `TODO.md`. Le code de sortie est la somme, au plus 255.

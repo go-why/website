@@ -57,6 +57,10 @@ chan select case import entree sortie garde
 
 La ligne d'import est `import "chemin" nom`. Le chemin est le répertoire du paquet importé, relatif au répertoire qui importe. Le nom est celui sous lequel le paquet est vu. Un nom exporté commence par une majuscule ; un nom minuscule d'un autre paquet est refusé : `basse : minuscule, pas visible hors du paquet`. Deux imports du même nom sont une erreur. Un cycle d'imports est une erreur. Un paquet importé qui a un `main` est refusé : `import lib : le paquet a un main`. Dans le paquet, la minuscule reste visible : c'est le même espace de noms.
 
+L'API d'un paquet est ce qu'il exporte : ses fonctions du premier niveau, ses structs, ses interfaces, et les méthodes de chaque struct exporté. Un type exporté franchit la frontière et se nomme ici comme il s'écrit là : `Fd`, pas `lib.Fd`. Sa méthode s'appelle sur la valeur, son champ se lit, il se passe en paramètre, et un struct local satisfait une interface importée quand ses méthodes s'accordent. `nom := Type` déclare la valeur zéro d'un type importé comme celle d'un type local. Un modèle générique ne franchit pas : une de ses instances n'aurait nulle part où être déclarée dans le paquet qui importe. `lib.Pile[int]` est `%s : un paquet n'a pas de champ, Pile est un nom de son API`. Un paquet ne gagne pas de méthode à un type d'un autre paquet : `Fd : un paquet ne gagne pas de méthode à un type d'un autre paquet`. Un paquet qui importe un autre voit ses types dans ses propres signatures : l'interface d'un paquet nomme le type du paquet qu'il importe.
+
+Deux paquets peuvent exporter le même nom de type. Le nom nu n'a alors pas un seul propriétaire : il est absent des tables, et `Fd` est `Fd inconnu`. Les fonctions des deux paquets franchissent quand même, chacune sous son qualificateur — c'est à quoi sert un nom partagé.
+
 `:=` déclare. `=` affecte. `==` compare.
 Le type suit le nom, dans un paramètre comme dans un champ. Plusieurs noms du même type partagent le type : `a, b int`. La virgule entre noms est la liste ; la virgule entre listes est le séparateur des groupes. Le résultat suit les paramètres.
 
@@ -507,7 +511,7 @@ Le `.oo` n'est pas lié dans le `.wo`. Le remplacer ne recompile pas le programm
 
 `why play` sert une page locale. L'adresse est optionnelle : `why play [ip:port]`. Sans elle, elle écoute sur `127.0.0.1:8742`. Chaque page est un fragment avec un `main` ; le résultat est le code de sortie, ou le diagnostic.
 Le fragment est seul : il n'y a pas de répertoire à importer. Le seul paquet visible est le paquet fixe `lib`, sans `main`, importé par le chemin `lib`. `lib.Reponse()` appelle la fonction exportée par son qualificateur, et sort 42. `lib.Lire(doc)` charge un fichier fixé dans une tranche née dans l'arène `doc`, et `lib.Octets(buf)` somme les octets. Code de sortie 42. Le chemin n'est pas un paramètre : le paquet lit le fichier `data` du dossier de l'épreuve, et rien d'autre. Il n'est pas le paquet `fichier` de `lib-spec.md`.
-Ce qui reste refusé : un nom minuscule de l'autre paquet, `basse : minuscule, pas visible hors du paquet` ; un champ, une méthode, un nom de struct venu de l'autre paquet. Seule la fonction exportée du premier niveau franchit la frontière.
+Ce qui reste refusé : un nom minuscule de l'autre paquet, `basse : minuscule, pas visible hors du paquet`. Ce paquet n'exporte que des fonctions : il n'a ni struct ni interface à franchir. L'API d'un paquet se lit plus haut, à la ligne d'import.
 
 ## 11. Le document `.oo`
 

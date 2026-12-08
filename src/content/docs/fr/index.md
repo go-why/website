@@ -13,7 +13,7 @@ L'idée ajoutée — la seule — est le bloc `arena`. L'auteur nomme l'accolade
 |---|---|
 | `.wc` | Le code source Why. |
 | `.wo` | Le binaire ou la bibliothèque que `why build` produit. |
-| `.oo` | Un document. Chargé par un programme, pas compilé. (Pas encore implémenté.) |
+| `.oo` | Un document. Chargé par un programme, pas compilé. |
 
 Le binaire s'appelle `why`. La spécification qui fait référence est `why.md`.
 
@@ -98,9 +98,27 @@ Why utilise les fils du système, pas de goroutines, pas d'ordonnanceur. Le plaf
 
 Le fichier `.wo` est un binaire natif, sans runtime Why. `why run [répertoire]` compile et lance le programme. `why run monde.oo` lance le `.wo` déjà écrit dans le répertoire courant et lui passe le document. Éditer le `.oo` ne recompile pas.
 
-### Document `.oo` — une possibilité, pas encore implémentée
+### Document `.oo` — chargé, pas compilé
 
-Un document `.oo` est une possibilité offerte aux programmes Why. La carte a un nom, un prototype, des slots, des méthodes. Ce n'est pas du Why : l'auteur d'une carte ne choisirait pas une arène. Le graphe d'objets serait une table d'identifiants dans une arène, pour que plusieurs noms visent la même carte. La libération du graphe serait au rechargement, une fois pour toute la table.
+Un fichier `.oo` est une suite d'objets. L'indentation est le bloc, `//` commente jusqu'au bout de la ligne, les tabulations sont refusées. La carte a un nom, un prototype, des slots et des méthodes.
+
+```
+object Stack : Part
+  qty: 0
+  value: 0
+  on take (q):
+    if me.qty > 0:
+      me.value = me.value - me.value * q / me.qty
+      me.qty = me.qty - q
+```
+
+Ce n'est pas du Why, et le compilateur ne le parse pas : l'auteur d'une carte ne choisit pas une arène, `arena` n'est pas un mot de `.oo`. Le document se charge donc, il ne se compile pas. C'est la règle, pas une attente.
+
+Le graphe d'objets n'est pas fait de pointeurs Why. C'est une table dans une arène nommée `image` : une référence `.oo` est un identifiant, et deux noms peuvent viser la même carte. L'identifiant ne se libère pas — il meurt avec `image`, et l'hôte lâche toute la table d'un coup, au rechargement.
+
+`why run monde.oo` lance le `.wo` déjà écrit dans le répertoire courant et lui passe le chemin du document. Sans le `.wo` : `il manque le .wo`. Sans le fichier : `document absent`. Remplacer le `.oo` ne recompile pas le programme.
+
+Le même corpus se lit par deux moteurs : un oracle en Go, et un interpréteur écrit en Why. `why.md` tranche les écarts entre les deux. Le prototype qui dessine un document est SemCards.
 
 ### Refus
 
@@ -134,7 +152,7 @@ Trois textes ont trois rôles.
 
 Compilé : fonctions, structs, méthodes, interfaces, tranches, maps, bloc `arena`, `arena thread`, `defer`, `error`, `or return`, pointeur stocké, garde, paramètres de type sur un struct et sur une fonction, la seule contrainte étant une interface, `thread appel`, `chan[T](n)`, `for v in c`, `select`, `freeze`, `arena shared`, `import`.
 
-Pas encore compilé : le document `.oo`.
+Pas encore compilé : le document `.oo` comme cible de `why build`. Il se charge, il ne se compile pas.
 
 ## Quatre langages
 

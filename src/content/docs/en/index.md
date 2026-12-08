@@ -96,9 +96,27 @@ Why uses the system threads, no goroutines, no scheduler. The performance ceilin
 
 The `.wo` file is a native binary, without a Why runtime. `why run [directory]` compiles and runs the program. `why run monde.oo` runs the `.wo` already written in the current directory and passes it the document. Editing the `.oo` does not recompile.
 
-### The `.oo` document — a possibility, not yet implemented
+### The `.oo` document — loaded, not compiled
 
-A `.oo` document is a possibility offered to Why programs. The card has a name, a prototype, slots, methods. It is not Why: the author of a card would not choose an arena. The object graph would be a table of identifiers in an arena, so that several names target the same card. The release of the graph would be at reload, once for the whole table.
+A `.oo` file is a sequence of objects. Indentation is the block, `//` comments to the end of the line, tabs are refused. The card has a name, a prototype, slots and methods.
+
+```
+object Stack : Part
+  qty: 0
+  value: 0
+  on take (q):
+    if me.qty > 0:
+      me.value = me.value - me.value * q / me.qty
+      me.qty = me.qty - q
+```
+
+It is not Why, and the compiler does not parse it: the author of a card does not choose an arena, `arena` is not a word of `.oo`. The document is therefore loaded, not compiled. That is the rule, not a pending feature.
+
+The object graph is not made of Why pointers. It is a table in an arena named `image`: a `.oo` reference is an identifier, and two names can target the same card. The identifier is not released — it dies with `image`, and the host drops the whole table at once, at reload.
+
+`why run monde.oo` runs the `.wo` already written in the current directory and passes it the path of the document. Without the `.wo`: `il manque le .wo`. Without the file: `document absent`. Replacing the `.oo` does not recompile the program.
+
+The same corpus is read by two engines: an oracle in Go, and an interpreter written in Why. `why.md` settles the differences between the two. The prototype that draws a document is SemCards.
 
 ### Rejections
 
@@ -132,7 +150,7 @@ Three texts have three roles.
 
 Compiled: functions, structs, methods, interfaces, slices, maps, `arena` block, `arena thread`, `defer`, `error`, `or return`, stored pointer, guard, type parameters on a struct and on a function (the only constraint being an interface), `thread call`, `chan[T](n)`, `for v in c`, `select`, `freeze`, `arena shared`, `import`.
 
-Not yet compiled: the `.oo` document.
+Not yet compiled: the `.oo` document as a `why build` target. It is loaded, not compiled.
 
 ## Four languages
 
