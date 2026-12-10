@@ -64,7 +64,7 @@ Navigation and live diagnostics come from `why-lsp`. Without that server, the ex
 
 Above `func main`, the text offers **run**. Inside `testdata/` and `demos/`, it also offers **test**: the Go test of that directory, not the whole list.
 
-`code non exécuté` is a warning, not an error. Verification runs on open and on save, and `why.checkOnType` also runs it while typing.
+`unreachable code` is a warning, not an error. Verification runs on open and on save, and `why.checkOnType` also runs it while typing.
 
 Two settings, both empty by default:
 

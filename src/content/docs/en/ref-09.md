@@ -22,7 +22,7 @@ why run testdata/arith
 
 > The `.oo` is not linked in the `.wo`. Replacing it does not recompile the program.
 
-**Diagnostic.** `il manque le .wo` — `why run monde.oo` without a `.wo` in the current directory. `document absent` — the `.oo` file does not exist.
+**Diagnostic.** `the .wo is missing` — `why run monde.oo` without a `.wo` in the current directory. `document missing` — the `.oo` file does not exist.
 
 **State.** Compiled: functions, structs, methods, interfaces, slices, maps, `arena`, `arena thread`, `defer`, `error`, `or return`, stored pointer, guard, generics, `thread call`, `chan[T](n)`, `for v in c`, `select`, `freeze`, `arena shared`, `import`, `+=` and the same family.
 

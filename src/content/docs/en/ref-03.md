@@ -27,6 +27,6 @@ The literal `[]T{…}` lives in the `arena name` block and dies with it. Without
 
 > `arena shared name { … }` is an arena that two threads read by `freeze` or by channel. `name.make` and `name.append` stay on the thread that opened the block.
 
-**Diagnostic.** `arène partagée` — passing a shared arena to a `thread`.
+**Diagnostic.** `shared arena` — passing a shared arena to a `thread`.
 
 **Not in this version.** A destructor written by the author. A garbage collector. A borrow checker.

@@ -26,6 +26,6 @@ struct Boite { c Compte, etiquette string }
 
 `Boite` does not have the methods of `Compte`. One writes `b.c.debiter(1)`. Promoting the field's methods is refused. The author names the field.
 
-**Diagnostic.** `les méthodes ne s'accordent pas` — the concrete methods do not agree on the arrangement of a value. The empty interface is refused. No type assertion. An interface without a value is a host fault.
+**Diagnostic.** `the methods do not agree` — the concrete methods do not agree on the arrangement of a value. The empty interface is refused. No type assertion. An interface without a value is a host fault.
 
 **Not in this version.** Inheritance. Type assertion.

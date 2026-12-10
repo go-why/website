@@ -59,14 +59,14 @@ func main() int {
 
 > `x[i]` reads. `i` is an `int`. The element of a slice has the type `T`. The element of a string is a `u8`. `len(x)` returns an `int`.
 
-**Diagnostic.** `indice hors table` — an index outside `0 .. len-1`, including negative.
+**Diagnostic.** `index out of range` — an index outside `0 .. len-1`, including negative.
 
 > `map[K]V` is a map. `K` is an `int` or a `string`. `m[k]` reads. `m[k] = v` writes a key already present. An absent key is a host fault. The map does not grow.
 
 > `x = y` copies the value. `x` is a variable or a field. `x += y` is `x = x + y`. The same family: `-=`, `*=`, `/=`, `%=`.
 
-> `p := *T` is the null pointer. `*p` reads. `*p = v` writes. Reading or writing the null pointer is the fault `pointeur nul`.
+> `p := *T` is the null pointer. `*p` reads. `*p = v` writes. Reading or writing the null pointer is the fault `null pointer`.
 
-**Diagnostic.** `pointeur nul` — reading or writing the null pointer.
+**Diagnostic.** `null pointer` — reading or writing the null pointer.
 
 **Not in this version.** `**T`, or a pointer to a slice, a map, a string, an error or an interface. No float.

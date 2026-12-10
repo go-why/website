@@ -29,7 +29,7 @@ func main() int {
 }
 ```
 
-**Diagnostic.** `basse : lowercase, not visible outside the package` — a lowercase name from another package is refused. Two imports of the same name are an error. An import cycle is an error. An imported package that has a `main` is refused: `import lib : the package has a main`.
+**Diagnostic.** `basse: lowercase, not visible outside the package` — a lowercase name from another package is refused. Two imports of the same name are an error. An import cycle is an error. An imported package that has a `main` is refused: `import lib: the package has a main`.
 
 **Reserved words.** `func struct interface arena defer if else for return or nil true false extern freeze shared thread map chan select case import entree sortie garde`
 

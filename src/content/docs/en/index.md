@@ -114,7 +114,7 @@ It is not Why, and the compiler does not parse it: the author of a card does not
 
 The object graph is not made of Why pointers. It is a table in an arena named `image`: a `.oo` reference is an identifier, and two names can target the same card. The identifier is not released — it dies with `image`, and the host drops the whole table at once, at reload.
 
-`why run monde.oo` runs the `.wo` already written in the current directory and passes it the path of the document. Without the `.wo`: `il manque le .wo`. Without the file: `document absent`. Replacing the `.oo` does not recompile the program.
+`why run monde.oo` runs the `.wo` already written in the current directory and passes it the path of the document. Without the `.wo`: `the .wo is missing`. Without the file: `document missing`. Replacing the `.oo` does not recompile the program.
 
 The same corpus is read by two engines: an oracle in Go, and an interpreter written in Why. `why.md` settles the differences between the two. The prototype that draws a document is SemCards.
 

@@ -15,7 +15,7 @@ weight: 8
 
 > A `string` or a `[]u8` returned by C is the pointer to the bytes, then their count. Why makes a value of it. It does not add the null byte and does not attach these bytes to an arena.
 
-**Diagnostic.** `extern attend int, string ou []u8` — a type other than `int`, `string` or `[]u8` in the signature.
+**Diagnostic.** `extern expects int, string, or []u8` — a type other than `int`, `string` or `[]u8` in the signature.
 
 ## C-Package
 

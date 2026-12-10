@@ -55,11 +55,11 @@ or nil true false extern freeze shared thread map
 chan select case import entree sortie garde
 ```
 
-The import line is `import "path" name`. The path is the directory of the imported package, relative to the importing directory. The name is the one under which the package is seen. An exported name starts with a capital; a lowercase name from another package is refused: `basse : lowercase, not visible outside the package`. Two imports of the same name are an error. An import cycle is an error. An imported package that has a `main` is refused: `import lib : the package has a main`. In the package, the lowercase stays visible: it is the same namespace.
+The import line is `import "path" name`. The path is the directory of the imported package, relative to the importing directory. The name is the one under which the package is seen. An exported name starts with a capital; a lowercase name from another package is refused: `basse: lowercase, not visible outside the package`. Two imports of the same name are an error. An import cycle is an error. An imported package that has a `main` is refused: `import lib: the package has a main`. In the package, the lowercase stays visible: it is the same namespace.
 
 The API of a package is what it exports: its first-level functions, its structs, its interfaces, and the methods of each exported struct. An exported type crosses the boundary and is named here as it is written there: `Fd`, not `lib.Fd`. Its method is called on the value, its field is read, it is passed as a parameter, and a local struct satisfies an imported interface when its methods match. `name := Type` declares the zero value of an imported type as that of a local type. A generic model does not cross: one of its instances would have nowhere to be declared in the importing package. `lib.Pile[int]` is `lib: a package has no field, Pile is a name of its API`, then `int is a type`, because `int` is read as a value. A package does not gain a method on a type of another package: `Fd: one package adds no method to a type of another`. A field can carry an imported type by value: the struct that carries the field is defined after the one the field names. An imported method name is taken here as it is at home: a function of the importing package does not carry that name, `Lire: name hides another`. A field of an imported type resolves in the package that declares the struct: a field can carry a type that package keeps to itself, and that type is read there field by field without its name being a name of here. A private name of an imported package does not enter the namespace of here: a local struct of the same name stays its own, and a field the other has not is `unknown field seul`. A type node carries the package that declares the struct it names. Two packages that name a struct of the same name declare two structs: the value of one is not the other's, and an assignment that crosses them is `assignment: node, expected node`, the bare name on both sides. A package that imports another sees its types in its own signatures: the interface of a package names the type of the package it imports.
 
-Two packages may export the same type name. The bare name then has no single owner: it is absent from the tables, and `Fd` is `Fd inconnu`. The functions of both packages still cross, each under its qualifier — that is what a shared name is for.
+Two packages may export the same type name. The bare name then has no single owner: it is absent from the tables, and `Fd` is `unknown Fd`. The functions of both packages still cross, each under its qualifier — that is what a shared name is for.
 
 `:=` declares. `=` assigns. `==` compares.
 The type follows the name, in a parameter as in a field. Several names of the same type share the type: `a, b int`. The comma between names is the list; the comma between lists is the separator of the groups. The result follows the parameters.
@@ -112,7 +112,7 @@ The literal `[]T{...}` lives in the `arena name` block and dies with it. Without
 `nom := []T` is the empty slice.
 `x[i]` reads. `i` is an `int`. The element of a slice has the type `T`. The element of a string is a `u8`.
 `len(x)` returns an `int`, for a slice, a string or a map. Not for a channel.
-An index outside `0 .. len-1`, including negative, is the fault `indice hors table`. A table is that indexed storage: the elements of a slice, the bytes of a string, and the table of the document.
+An index outside `0 .. len-1`, including negative, is the fault `index out of range`. A table is that indexed storage: the elements of a slice, the bytes of a string, and the table of the document.
 `xs[i] = v` writes into the slice. `s[i] = v` is refused.
 Copying a slice copies the header. The two names see the same storage.
 `x[lo:hi]` is a window on a slice or a string. `lo` and `hi` are `int`. The absent bound before `:` is `0`. The one after is `len(x)`. It must be `0 <= lo <= hi <= len(x)`. Otherwise, it is a host fault. The window shares the storage. Its length is `hi - lo`. A window on a string is a string. A window on a slice born in the call does not leave the call.
@@ -131,9 +131,9 @@ A foreign float enters by `extern` and does not stay in the language.
 
 `string` is not a mutable slice. `[]u8(s)` copies its bytes into the arena of the current block. Outside a block, the copy lives in the call stack and does not leave the call.
 `*T` points to an `int`, a `bool`, a `u8` or a struct. `p := *T` is the null pointer.
-`*p` reads. `*p = v` writes. Reading or writing the null pointer is the fault `pointeur nul`.
+`*p` reads. `*p = v` writes. Reading or writing the null pointer is the fault `null pointer`.
 `p = x`, an argument or a `return` takes the address of `x` when the expected type is `*T`, `x` has the type `T`, and `x` is a variable, a field or an element. There is no `&` operator.
-`**T`, or a pointer to a slice, a map, a string, an error or an interface, stays `pointeur : not in this version`.
+`**T`, or a pointer to a slice, a map, a string, an error or an interface, stays `pointer: not in this version`.
 
 ## 3. Memory
 
@@ -161,34 +161,34 @@ Rules.
 
 1. A reference does not leave its arena. Returning a slice born in the block is a compile error.
 2. In a block, a datum has a mutable pointer, or several read pointers. Not both.
-   Two addresses of the same variable, taken in the block, do not coexist when one writes. The message is `pointeur mutable`. Several reads coexist. Copying a pointer does not take a second address.
+   Two addresses of the same variable, taken in the block, do not coexist when one writes. The message is `mutable pointer`. Several reads coexist. Copying a pointer does not take a second address.
    The copy of a struct that contains a pointer, a slice or a map shares this storage. The copy of a struct that has only `int`, `bool` and `u8` is not an alias.
 3. No pointer arithmetic. No conversion of an integer to a pointer.
 4. `defer` runs a function at the exit of the block. It serves foreign resources, not Why memory.
-   `defer call` records the call. The arguments are evaluated at this point. The result of the deferred call is ignored. Without a call, the message is `defer attend un appel`.
+   `defer call` records the call. The arguments are evaluated at this point. The result of the deferred call is ignored. Without a call, the message is `defer expects a call`.
    A `return` evaluates its result, then leaves each open block, from the inside out. The exit of a block closes the channels whose name dies here, waits for the threads launched here, then runs the `defer` from the last to the first. The guards that remain die, and the arena of the block is freed. `arena thread` is not freed at this brace. The body of a `for` closes its channels and runs its `defer` each turn. It does not wait for its threads: they are waited at the block that contains the `for`. A thread launched in a deferred call is waited before the return of that call.
 
 The author does not write `free`. He names the block whose end is the death.
 An arena can be passed. The parameter is written `arena`.
-`a.make([]T, n)` allocates a slice of length `n` in `a`, initialized to zero. A negative `n` is the fault `taille négative`. If the number of bytes does not fit, or if the host cannot allocate, the fault is `arène épuisée`.
-`a.append(xs, v)` returns a new slice in `a`, of length `len(xs) + 1`, that ends with `v`. The append may extend the bytes of `xs`. `xs` keeps its length, and writing in this length writes in the prefix of the returned slice. Otherwise the returned slice is a copy. The storage of the result dies with the arena of `a`. The original bytes die with `a` only if they were already there. If `len(xs)` is already the largest `int`, or if the number of bytes of the new slice does not fit, the fault is `arène épuisée`.
+`a.make([]T, n)` allocates a slice of length `n` in `a`, initialized to zero. A negative `n` is the fault `negative size`. If the number of bytes does not fit, or if the host cannot allocate, the fault is `arena exhausted`.
+`a.append(xs, v)` returns a new slice in `a`, of length `len(xs) + 1`, that ends with `v`. The append may extend the bytes of `xs`. `xs` keeps its length, and writing in this length writes in the prefix of the returned slice. Otherwise the returned slice is a copy. The storage of the result dies with the arena of `a`. The original bytes die with `a` only if they were already there. If `len(xs)` is already the largest `int`, or if the number of bytes of the new slice does not fit, the fault is `arena exhausted`.
 `new` does not exist.
 `arena name { }` opens a block. What it allocates dies at the brace. The compiler inserts a single release.
-`arena thread { }` opens the thread's arena under the name `thread`. It is not freed at the brace. It dies with the thread. Each thread has its own, including the one that runs `main`. A slice born inside can leave the function. It does not pass to another thread. The message is `le pointeur ne sort pas`.
+`arena thread { }` opens the thread's arena under the name `thread`. It is not freed at the brace. It dies with the thread. Each thread has its own, including the one that runs `main`. A slice born inside can leave the function. It does not pass to another thread. The message is `the pointer does not escape`.
 
 `struct Nom garde` is a guard. `t := Nom` owns nothing. `t.make([]T, n)` and `t.append(xs, v)` allocate in `t`, with the same faults as on an arena. `t.append` extends like `a.append`. A struct that contains a guard is a guard, with or without the word.
 `return` and `=` move. The source becomes empty. The compiler frees the guard at the end of the name that still holds it. The author does not write this release: it is not a destructor. A receiver `*T` borrows. A receiver `T`, a parameter `T` and the argument that fills it move. `*p` moves the targeted guard, and a receiver `T` called on a `*T` too. A `return` still moves when the result is `(T, error)`.
-Reading an already-moved guard, or one of its fields, is `garde déplacée`. A slice, a map or a pointer drawn from the guard does not leave alone. Passing it to a call that does not keep it is allowed. Keeping it where it survives is `la tranche ne sort pas`, `la map ne sort pas` or `le pointeur ne sort pas`. Keeping it in another guard, or in a field reached by crossing a nested guard, is the same error: the slice does not live in the arena that leaves. Copying the guard into an interface, a slice or a map is `la garde ne se copie pas`. Moving a field keeps the fate of the container: the container no longer frees it.
+Reading an already-moved guard, or one of its fields, is `moved guard`. A slice, a map or a pointer drawn from the guard does not leave alone. Passing it to a call that does not keep it is allowed. Keeping it where it survives is `the slice does not escape`, `the map does not escape` or `the pointer does not escape`. Keeping it in another guard, or in a field reached by crossing a nested guard, is the same error: the slice does not live in the arena that leaves. Copying the guard into an interface, a slice or a map is `the guard does not copy`. Moving a field keeps the fate of the container: the container no longer frees it.
 
-A call that returns a guard is its owner until the end of the block, then the compiler frees it. Keeping a slice, a map or a pointer drawn from this result is `la tranche ne sort pas`, `la map ne sort pas` or `le pointeur ne sort pas`. Reading it for an integer, or passing it to a call that does not keep it, is allowed.
+A call that returns a guard is its owner until the end of the block, then the compiler frees it. Keeping a slice, a map or a pointer drawn from this result is `the slice does not escape`, `the map does not escape` or `the pointer does not escape`. Reading it for an integer, or passing it to a call that does not keep it, is allowed.
 
-Assigning a block arena to a name that survives it is an error. The message is `l'arène ne sort pas`.
-Returning a slice born in the block, or keeping it in a name that survives it, is an error. The message is `la tranche ne sort pas`.
-Returning a map born in the block, or keeping it in a name that survives it, is an error. The message is `la map ne sort pas`.
-Returning an interface born in the block, or keeping it in a name that survives it, is an error. The message is `l'interface ne sort pas`.
-Returning a pointer to the stack, or keeping it where it survives, is an error. The message is `le pointeur ne sort pas de l'appel`.
-Returning a pointer to block data, or keeping it in a name that survives it, is an error. The message is `le pointeur ne sort pas`.
-The address of a field follows the struct that contains it. It does not follow the arena of another field. A pointer kept in a field follows the storage it targets, not the arena of another field. Two fields are two addresses. A stack struct that contains a pointer to the stack does not leave this call, even if another field lives in an arena. Copying it into a variable, a field, an element, an `append` or an interface follows the same rule. A field or an element that dies with this pointer can receive it. A parameter that carries this pointer follows the same rule when the call keeps it in a `*T`, an element, an `append` or a map. A `*T` parameter too. An `interface` parameter too: the copy lives in the caller, and this arrangement gives `l'interface ne sort pas de l'appel`. This copy lives for the duration of the call, a shorter block does not kill it. An interface field of this struct follows the stack box, not the arena of another field. A nested struct that contains this interface follows the same box. Returning the struct, the field or the nested struct gives `l'interface ne sort pas de l'appel`.
+Assigning a block arena to a name that survives it is an error. The message is `the arena does not escape`.
+Returning a slice born in the block, or keeping it in a name that survives it, is an error. The message is `the slice does not escape`.
+Returning a map born in the block, or keeping it in a name that survives it, is an error. The message is `the map does not escape`.
+Returning an interface born in the block, or keeping it in a name that survives it, is an error. The message is `the interface does not escape`.
+Returning a pointer to the stack, or keeping it where it survives, is an error. The message is `the pointer does not escape the call`.
+Returning a pointer to block data, or keeping it in a name that survives it, is an error. The message is `the pointer does not escape`.
+The address of a field follows the struct that contains it. It does not follow the arena of another field. A pointer kept in a field follows the storage it targets, not the arena of another field. Two fields are two addresses. A stack struct that contains a pointer to the stack does not leave this call, even if another field lives in an arena. Copying it into a variable, a field, an element, an `append` or an interface follows the same rule. A field or an element that dies with this pointer can receive it. A parameter that carries this pointer follows the same rule when the call keeps it in a `*T`, an element, an `append` or a map. A `*T` parameter too. An `interface` parameter too: the copy lives in the caller, and this arrangement gives `the interface does not escape the call`. This copy lives for the duration of the call, a shorter block does not kill it. An interface field of this struct follows the stack box, not the arena of another field. A nested struct that contains this interface follows the same box. Returning the struct, the field or the nested struct gives `the interface does not escape the call`.
 The last living `return` decides the life of the result. It replaces the one before it.
 
 ```
@@ -230,9 +230,9 @@ func lire(a arena, chemin string) ([]u8, error) {
 
 The slice is born in `a`, the caller's arena. Without this parameter, it does not leave the call. `Ecrire` replaces the file and does not take an arena. A function and a method do not share a name: the proof, a single package, calls the functions `Lire` and `Ecrire`, and the methods `(Fd) Read` and `(Fd) Write`.
 
-A `return` always reached ends the function. The statement that follows, in the same block, is not executed. The compiler signals it and compiles the rest. The message is `code non exécuté`.
+A `return` always reached ends the function. The statement that follows, in the same block, is not executed. The compiler signals it and compiles the rest. The message is `unreachable code`.
 `if true` keeps only its first branch. `if false` does not keep it. An `if` whose each branch ends, and a `for true` whose body ends, make the statement that follows not executed. Another `for`, a `for x in`, and `or return` leave this statement executed: the loop may not turn, and `nil` lets it continue.
-A `select` whose arm does not end leaves the statement that follows executed. If each arm ends, the path where all channels are closed stays open. `or return` after the `select` closes it, and the statement that follows is `code non exécuté`. Without `or return`, the unread error is `erreur ignorée`. If the function returns a value and this path does not, the message is `il manque return`.
+A `select` whose arm does not end leaves the statement that follows executed. If each arm ends, the path where all channels are closed stays open. `or return` after the `select` closes it, and the statement that follows is `unreachable code`. Without `or return`, the unread error is `ignored error`. If the function returns a value and this path does not, the message is `missing return`.
 
 A method is written `func (me T) name(params)`.
 The receiver is named `me`. It has the type `T` or `*T`, and `T` is a struct.
@@ -277,7 +277,7 @@ interface Stockeur {
 
 If the concrete type is known at the call, the call is direct.
 If it is not, the call goes through the vtable.
-This call follows the concrete methods when they agree. If it returns a value of the receiver, the result has the life of the interface value. If it keeps a value in the receiver, it follows the same rules as the assignment of the field. If the methods do not agree on this arrangement, the message is `les méthodes ne s'accordent pas`.
+This call follows the concrete methods when they agree. If it returns a value of the receiver, the result has the life of the interface value. If it keeps a value in the receiver, it follows the same rules as the assignment of the field. If the methods do not agree on this arrangement, the message is `the methods do not agree`.
 A concrete value is passed where an interface is expected when the methods match, parameters and result. The concrete receiver is `T` or `*T`. A variable satisfies a `*T` method: there is no `&` operator. The value passed is a copy. The interface points to this copy and to the vtable. The copy lives for the duration of the call. An interface born there does not leave the call. An interface parameter can. The empty interface is refused. No type assertion. An interface without a value is a host fault.
 
 No inheritance. Composition is a field.
@@ -299,20 +299,20 @@ The only constraint is an interface. No specialization, no variadic of types, no
 The parameter is written `T`, or `T Interface`. Several parameters are separated by a comma.
 The instantiation is written at the site: `Pile[int]`, `identique[int](v)`. It is not guessed.
 A method reuses the parameters of the struct, in order: `func (me *Pile[T]) pousser`. It does not add any.
-A parameter does not carry the name of a type. The message is `int est un type`.
-The constraint names an interface. Otherwise the message is `int n'est pas une interface`.
-A method that fixes the parameter, `func (me *Pile[int]) pousser`, is `pas de spécialisation`.
-Forgetting the argument is `Pile attend 1 type`. The number is that of the parameters.
-A function without a type parameter, written `f[int]`, is `f attend 0 type`.
-A struct without a parameter, written `Compte[int]`, is `Compte attend 0 type`.
-A concrete name already taken is `déjà déclaré`.
-A pointer to the parameter, `*T`, is `pointeur : not in this version`. `*Pile[T]` stays a pointer to the struct.
+A parameter does not carry the name of a type. The message is `int is a type`.
+The constraint names an interface. Otherwise the message is `int is not an interface`.
+A method that fixes the parameter, `func (me *Pile[int]) pousser`, is `no specialization`.
+Forgetting the argument is `Pile expects 1 type`. The number is that of the parameters.
+A function without a type parameter, written `f[int]`, is `f expects 0 types`.
+A struct without a parameter, written `Compte[int]`, is `Compte expects 0 types`.
+A concrete name already taken gives `Pile[int] is already declared`.
+A pointer to the parameter, `*T`, is `pointer: not in this version`. `*Pile[T]` stays a pointer to the struct.
 
 In the body, a parameter without a constraint is copied, passed, kept and returned.
-An operation, a comparison or a field on it is `pas une méthode`.
-With a constraint, the methods of the interface are called on the value. An absent method is `dire n'est pas une méthode de Parleur`.
-The concrete type must have these methods. Otherwise the message is `Bonjour n'a pas dire`.
-An argument that is still a parameter carries this constraint, or an interface that has its methods. Otherwise the message is `U n'a pas dire`.
+An operation, a comparison or a field on it is `not a method`.
+With a constraint, the methods of the interface are called on the value. An absent method is `dire is not a method of Parleur`.
+The concrete type must have these methods. Otherwise the message is `Bonjour has no dire`.
+An argument that is still a parameter carries this constraint, or an interface that has its methods. Otherwise the message is `U has no dire`.
 
 ```
 struct Pile[T] { data []T, n int }
@@ -332,10 +332,10 @@ An error is created with `error("solde")`. The text is `solde`. `error("")` is `
 Every zero-length error is `nil`. `== nil` is true. `or return` continues.
 It is compared with `==`. `error("solde") == error("solde")` is true. `error("solde") == nil` is false. `!=` is the negation.
 An `error` field is compared like an `error`.
-`(T, error)` is the only multi-result form. The second type is `error`. Another form stays `plusieurs résultats : not in this version`.
-`appel() or return` follows a call. If the call returns `(T, error)`, the expression is `T`. If the call returns `error`, it is nothing. `nil` lets it continue. Otherwise the current function returns this error. A `(T, error)` function then returns the zero value of `T` and the error. An `error` function returns the error. A function that does not return `error` is refused. The message is `or return : la fonction ne rend pas error`.
+`(T, error)` is the only multi-result form. The second type is `error`. Another form stays `multiple results: not in this version`.
+`appel() or return` follows a call. If the call returns `(T, error)`, the expression is `T`. If the call returns `error`, it is nothing. `nil` lets it continue. Otherwise the current function returns this error. A `(T, error)` function then returns the zero value of `T` and the error. An `error` function returns the error. A function that does not return `error` is refused. The message is `or return: the function does not return error`.
 In a `(T, error)` function, `return v` returns `v` and `nil`. `return nil` and `return error("solde")` return the zero value of `T` and this error. `return appel()` reuses the pair when the call returns `(T, error)`.
-A `(T, error)` call used as `T` is refused. The message is `or return attendu`. An ignored `error`, outside `defer` and outside `thread`, is `erreur ignorée`.
+A `(T, error)` call used as `T` is refused. The message is `or return expected`. An ignored `error`, outside `defer` and outside `thread`, is `ignored error`.
 `or return` returns the error of the current function.
 No `try`, no `catch`, no catchable panic.
 
@@ -347,52 +347,52 @@ It is not caught. It is not an error of the document: the document has its own f
 
 Why. The thread is that of the system. Why has no scheduler: the ceiling stays that of C. The brace that launches waits: the author writes no handle. The channel copies or moves, so that a pointer does not enter another thread's arena. The order of the `select` is the priority, the first ready arm. `image` is not shared: a single thread interprets the world.
 
-A thread is launched with `thread call`. The arguments are evaluated at this point, left to right. The result is ignored, including an error. It is not `erreur ignorée`. Without a call, the message is `thread attend un appel`.
+A thread is launched with `thread call`. The arguments are evaluated at this point, left to right. The result is ignored, including an error. It is not `ignored error`. Without a call, the message is `thread expects a call`.
 The thread has its stack and its `arena thread`, which dies when its call returns. No goroutine. No growable stack. No scheduling runtime.
 The brace that contains the `thread` waits for it. An `if`, an `else`, an `arena`, a `select` arm and the body of a function are such braces. The body of a `for` is not. `return` and `or return` take the exit of §3. There is no handle.
 
 The close is that of §3. It precedes the wait. The send that has not yet entered returns `error("fermé")` and the value does not enter. A receive takes a slot still full. When none remain, it returns the zero value of `T` and `error("fermé")`. The storage of the channel lives until the death of the guard, after the wait. A thread of the same block that still sends therefore sees `error("fermé")`. For its sends to enter first, it is launched in an inner block, waited before the name of the channel dies.
-A name declared in the body of a `for` dies at the end of the turn. A thread launched in this body and that borrows this name is `le pointeur ne sort pas`: the wait is outside.
+A name declared in the body of a `for` dies at the end of the turn. A thread launched in this body and that borrows this name is `the pointer does not escape`: the wait is outside.
 
-A `*T` argument of `thread` is `le pointeur ne sort pas`, except `*chan[T]`, and except a `freeze` that lives in an `arena shared` still open during the call. Passing a block arena, or `thread`, is `l'arène ne sort pas`. Passing an `arena shared` is `arène partagée`. `int`, `bool` and `u8` are copied. The bytes of a `string` or an `error` are copied for the call. A guard is moved.
+A `*T` argument of `thread` is `the pointer does not escape`, except `*chan[T]`, and except a `freeze` that lives in an `arena shared` still open during the call. Passing a block arena, or `thread`, is `the arena does not escape`. Passing an `arena shared` is `shared arena`. `int`, `bool` and `u8` are copied. The bytes of a `string` or an `error` are copied for the call. A guard is moved.
 
-`chan[T]` takes a type. Otherwise the message is `chan attend 1 type`. `c := chan[T]` owns nothing. There is no null channel. The send or the receive on this name is `garde déplacée`. `c := chan[T](n)` opens `n` slots. The queue does not grow. `n` zero is a rendezvous: the value is copied, then both continue. `n` negative is the fault `taille négative`. If the host cannot allocate, the fault is `arène épuisée`. At instantiation, the value follows the rule of its concrete type.
+`chan[T]` takes a type. Otherwise the message is `chan expects 1 type`. `c := chan[T]` owns nothing. There is no null channel. The send or the receive on this name is `moved guard`. `c := chan[T](n)` opens `n` slots. The queue does not grow. `n` zero is a rendezvous: the value is copied, then both continue. `n` negative is the fault `negative size`. If the host cannot allocate, the fault is `arena exhausted`. At instantiation, the value follows the rule of its concrete type.
 
-The channel is a guard, and it stays a name: a variable, a parameter or a result. A field, the element of a slice, the key of a map and the value of a map are not a `chan[T]`. The message is `le canal reste un nom`. `*chan[T]` may be a field: it is the address of the name, not the channel. `chan[chan[T]]` stays a name whose element is a channel.
+The channel is a guard, and it stays a name: a variable, a parameter or a result. A field, the element of a slice, the key of a map and the value of a map are not a `chan[T]`. The message is `the channel stays a name`. `*chan[T]` may be a field: it is the address of the name, not the channel. `chan[chan[T]]` stays a name whose element is a channel.
 
-Copying is `la garde ne se copie pas`. `=` and `return` move it. The source becomes empty. The compiler closes it at the end of the name that holds it. The author does not write `close`. A `chan[T]` parameter moves. A `*chan[T]` parameter borrows and does not close. Several threads may borrow the same channel. It is not `pointeur mutable`. The borrow lasts until the wait of the `thread` that received it. Moving the channel before, or letting it die before, is `le pointeur ne sort pas`.
+Copying is `the guard does not copy`. `=` and `return` move it. The source becomes empty. The compiler closes it at the end of the name that holds it. The author does not write `close`. A `chan[T]` parameter moves. A `*chan[T]` parameter borrows and does not close. Several threads may borrow the same channel. It is not `mutable pointer`. The borrow lasts until the wait of the `thread` that received it. Moving the channel before, or letting it die before, is `the pointer does not escape`.
 `send` and `receive` have the receiver `*chan[T]`. There is no other method on the channel.
 
-`entree[T]` is a write end. `sortie[T]` is a read end. Each takes a type, the same element as the channel. Otherwise the message is `entree attend 1 type` or `sortie attend 1 type`. `entree[T](n)` and `sortie[T](n)` are `not in this version`. There is no `*entree[T]` nor `*sortie[T]`. The message is `pointeur : not in this version`. `nom := entree[T]` and `nom := sortie[T]` are the empty end. The word `sortie` of §3 stays the end of a block. The type is written `sortie[T]`.
+`entree[T]` is a write end. `sortie[T]` is a read end. Each takes a type, the same element as the channel. Otherwise the message is `entree expects 1 type` or `sortie expects 1 type`. `entree[T](n)` and `sortie[T](n)` are `not in this version`. There is no `*entree[T]` nor `*sortie[T]`. The message is `pointer: not in this version`. `nom := entree[T]` and `nom := sortie[T]` are the empty end. The word `sortie` of §3 stays the end of a block. The type is written `sortie[T]`.
 
-The empty end is copied, passed and returned. It does not own the queue. It is not a null channel, and it is not `garde déplacée`. `n.c = src` links the end when `n.c` is an `entree[T]` or a `sortie[T]` and `src` is a `chan[T]` of the same element. The link copies the pointer of the channel. It does not move `src`. `src` keeps the send and the receive, and it still closes the channel at its death. A `chan[T](n)` without a name does not hold this link. The owner is a name. The message is `le pointeur ne sort pas`.
+The empty end is copied, passed and returned. It does not own the queue. It is not a null channel, and it is not `moved guard`. `n.c = src` links the end when `n.c` is an `entree[T]` or a `sortie[T]` and `src` is a `chan[T]` of the same element. The link copies the pointer of the channel. It does not move `src`. `src` keeps the send and the receive, and it still closes the channel at its death. A `chan[T](n)` without a name does not hold this link. The owner is a name. The message is `the pointer does not escape`.
 
-Before the link, `send` and `receive` return `error("pas relié")` and the value does not enter. After the link, the operation goes into the queue of this channel. `entree[T]` has only `send`. `sortie[T]` has only `receive`. The other name is not a method. When the name that holds the channel dies, a thread launched in the block of this name sees `error("fermé")`: the close precedes the wait. An end whose storage survives this name is `le pointeur ne sort pas`. The compiler also refuses when it does not know if the end is still empty.
+Before the link, `send` and `receive` return `error("pas relié")` and the value does not enter. After the link, the operation goes into the queue of this channel. `entree[T]` has only `send`. `sortie[T]` has only `receive`. The other name is not a method. When the name that holds the channel dies, a thread launched in the block of this name sees `error("fermé")`: the close precedes the wait. An end whose storage survives this name is `the pointer does not escape`. The compiler also refuses when it does not know if the end is still empty.
 
-A named slice or map holds its ends as long as this name. `xs[i].c = src` and `m[k] = src` link like `n.c = src`. Several elements may name the same channel. Copying the header to a longer life, returning it, or passing it to a function that keeps it, is `le pointeur ne sort pas`. An index whose base is not a followed name stays refused.
+A named slice or map holds its ends as long as this name. `xs[i].c = src` and `m[k] = src` link like `n.c = src`. Several elements may name the same channel. Copying the header to a longer life, returning it, or passing it to a function that keeps it, is `the pointer does not escape`. An index whose base is not a followed name stays refused.
 
-An empty end may leave. Returning a received end as a parameter is allowed: the caller holds the name. Linking an end to a borrowed `*chan[T]`, then returning it to the caller, is allowed. A method that opens a channel and keeps it in a field of the receiver is `le pointeur ne sort pas`, because the name dies at the end of the method. Passing a linked end to a `thread` launched in the block of the name follows the rule of `*chan[T]`. Moving the name to a shorter life than the end is `le pointeur ne sort pas`.
+An empty end may leave. Returning a received end as a parameter is allowed: the caller holds the name. Linking an end to a borrowed `*chan[T]`, then returning it to the caller, is allowed. A method that opens a channel and keeps it in a field of the receiver is `the pointer does not escape`, because the name dies at the end of the method. Passing a linked end to a `thread` launched in the block of the name follows the rule of `*chan[T]`. Moving the name to a shorter life than the end is `the pointer does not escape`.
 
 In a sent struct, an `entree[T]` or a `sortie[T]` is copied. It does not close the channel. The struct is not a guard for this end.
 
 `c.send(v)` returns `error`. A full queue blocks. It is not an error. `nil` means `v` entered. `c.receive()` returns `(T, error)`. An empty queue blocks. `nil` means the value was received. After the close, the send returns `error("fermé")`. Each receive returns a slot still full, then, when none remain, the zero value of `T` and `error("fermé")`.
-The send copies an `int`, a `bool`, a `u8`. It copies the bytes of a `string` or an `error`. It moves a guard. A slice, a map, a pointer or an interface passes if it is `freeze` and it lives in an `arena shared` still open at the receive. Otherwise it is `le pointeur ne sort pas`. A struct is handled field by field. A value that still has a mutable alias is `alias`.
+The send copies an `int`, a `bool`, a `u8`. It copies the bytes of a `string` or an `error`. It moves a guard. A slice, a map, a pointer or an interface passes if it is `freeze` and it lives in an `arena shared` still open at the receive. Otherwise it is `the pointer does not escape`. A struct is handled field by field. A value that still has a mutable alias is `alias`.
 The receive of a `string` or an `error` copies like `[]u8`: into the arena of the current block, or on the call stack if there is no block. The stack copy does not leave the call.
 Several threads blocked on the same channel are served in order of arrival.
 
-`p := freeze(x)` moves `x`. Without a value, the message is `freeze attend une valeur`. At the head of a statement, outside the `:=` that defines it, it is `freeze attend un :=`. `freeze` marks the storage. It does not change the arena and does not return a private arena shareable. A write that reaches this storage is `freeze`, including in the thread that opened it. The send and the receive write the channel: a `freeze` channel refuses them. If a mutable alias remains, the message is `alias`.
+`p := freeze(x)` moves `x`. Without a value, the message is `freeze expects a value`. At the head of a statement, outside the `:=` that defines it, it is `freeze expects a :=`. `freeze` marks the storage. It does not change the arena and does not return a private arena shareable. A write that reaches this storage is `freeze`, including in the thread that opened it. The send and the receive write the channel: a `freeze` channel refuses them. If a mutable alias remains, the message is `alias`.
 
 `arena shared name { }` dies at the brace, after the wait of the threads launched inside. `name.make` and `name.append` stay on the thread that opened the block. Another thread receives a copy, or reads a `freeze`.
 
-The only thread that calls `name.make` or `name.append` is the one that opened the block. A thread launched in the block cannot call `make` nor `append` in it: passing it `name` is `arène partagée`, as `thread f(s)` refuses. A call of the same thread passes `name` as an ordinary arena, and `a.make` is legal there.
+The only thread that calls `name.make` or `name.append` is the one that opened the block. A thread launched in the block cannot call `make` nor `append` in it: passing it `name` is `shared arena`, as `thread f(s)` refuses. A call of the same thread passes `name` as an ordinary arena, and `a.make` is legal there.
 
-"Still open during the call" and "still open at the receive" mean for the verifier that the arena is on the stack of the block when the thread is launched: the brace waits for the thread before `why_arena_free`, so the storage is alive during the thread. A `freeze` born in the block and read by a thread of this block passes. A value that leaves the block to be read outside follows the rule of §3: `la tranche ne sort pas` for a slice, `le pointeur ne sort pas` for a pointer.
+"Still open during the call" and "still open at the receive" mean for the verifier that the arena is on the stack of the block when the thread is launched: the brace waits for the thread before `why_arena_free`, so the storage is alive during the thread. A `freeze` born in the block and read by a thread of this block passes. A value that leaves the block to be read outside follows the rule of §3: `the slice does not escape` for a slice, `the pointer does not escape` for a pointer.
 
-The name `name` is not visible by a thread launched in the block: it is local to the brace and dies with it. The thread sees only the `freeze` value that was passed to it, which names the same storage. Passing the name `name` itself, instead of a `freeze`, is `arène partagée`.
+The name `name` is not visible by a thread launched in the block: it is local to the brace and dies with it. The thread sees only the `freeze` value that was passed to it, which names the same storage. Passing the name `name` itself, instead of a `freeze`, is `shared arena`.
 
-`for v in c` receives until the close. `v` has the type `T`. The slots still full come out, then the loop stops. `error("fermé")` is not a value of the body. Assigning `v` sends nothing. `for i, v in c` is `le canal n'a pas d'indice`.
+`for v in c` receives until the close. `v` has the type `T`. The slots still full come out, then the loop stops. `error("fermé")` is not a value of the body. Assigning `v` sends nothing. `for i, v in c` is `the channel has no index`.
 
-`select` returns an `error`. Each arm has a block. An arm is `case v := c.receive()` or `case c.send(v)`. Otherwise the message is `le bras attend un canal`. The channels of the arms are evaluated left to right before the wait. The value sent is evaluated only if this arm runs. The first ready arm, in text order, runs. An arm does not satisfy another arm of the same `select`. `v` is a `T`: the arm runs only for a received value. A closed and empty channel does not make the arm ready. A closed channel that still has a slot makes the receive arm ready. A channel written first that stays ready keeps the following in wait. If no arm can advance anymore, `select` returns `error("fermé")`. If a send may still arrive, it blocks. `or return` may follow the `select`, as it follows a call. The arm that ran has consumed the error of the send or the receive. No `default`. Without an arm, the message is `select attend un bras`. A `case` outside a `select` is `case hors select`.
+`select` returns an `error`. Each arm has a block. An arm is `case v := c.receive()` or `case c.send(v)`. Otherwise the message is `the arm expects a channel`. The channels of the arms are evaluated left to right before the wait. The value sent is evaluated only if this arm runs. The first ready arm, in text order, runs. An arm does not satisfy another arm of the same `select`. `v` is a `T`: the arm runs only for a received value. A closed and empty channel does not make the arm ready. A closed channel that still has a slot makes the receive arm ready. A channel written first that stays ready keeps the following in wait. If no arm can advance anymore, `select` returns `error("fermé")`. If a send may still arrive, it blocks. `or return` may follow the `select`, as it follows a call. The arm that ran has consumed the error of the send or the receive. No `default`. Without an arm, the message is `select expects an arm`. A `case` outside a `select` is `case outside select`.
 The choice of the `select` is the order of the text. The order between two threads is that of the system.
 
 A send that no one receives, or a receive that no one feeds, blocks the process at the wait of the block. No detector.
@@ -476,7 +476,7 @@ Why. `extern` is a hand-written signature. Why does not parse C headers. `defer`
 `extern func` declares a C function, hand-written signature.
 Why does not free memory allocated by C. `defer` does.
 No parsed header.
-An `extern` takes and returns `int`, `string` and `[]u8`. Any other type is refused. The message is `extern attend int, string ou []u8`. On a pair, it points to the `(`.
+An `extern` takes and returns `int`, `string` and `[]u8`. Any other type is refused. The message is `extern expects int, string, or []u8`. On a pair, it points to the `(`.
 A `string` passed to C is the pointer to the bytes, then their count. Why does not add the null byte. The C function copies and adds the null if the system requires it.
 A `[]u8` passed to C is the pointer to the bytes, then their count. These bytes survive the call, on the stack or in an arena. C writes into them. It does not allocate them.
 A `string` or a `[]u8` returned by C is the pointer to the bytes, then their count. Why makes a value of it. It does not add the null byte and does not attach these bytes to an arena. The C function does not return a pointer taken on an argument.
@@ -490,7 +490,7 @@ Why. The `.wo` is a native binary, without a Why runtime. `why run` on a directo
 `why build [directory]` reads the `.wc` of a directory and writes a `.wo`.
 `why check [directory]` checks these `.wc`. It does not write a `.wo`.
 The absent directory is the current directory.
-The diagnostics go to the error output. `code non exécuté` does not refuse the package.
+The diagnostics go to the error output. `unreachable code` does not refuse the package.
 Without `main`, the `.wo` is a lib. With `main`, it is a binary.
 A binary can link `.wo` libs. The format is a single file, without a Why runtime.
 The arenas are calls inserted by the compiler, not a dynamic library.
@@ -501,13 +501,13 @@ The process starts from the directory of the package.
 The exit code is its own. Without `main`, the command refuses.
 `why run monde.oo` loads the current `.wo` and passes it the document.
 It does not compile. It runs the `.wo` already written in the current directory, under the name of this directory. The path of the document is the argument of the process. The process starts from this directory. The exit code is its own.
-Without this `.wo`, the message is `il manque le .wo`. Without the file, the message is `document absent`.
+Without this `.wo`, the message is `the .wo is missing`. Without the file, the message is `document missing`.
 The interpreter opens this path. Without an argument, it opens the file `data`.
 The `.oo` is not linked in the `.wo`. Replacing it does not recompile the program. This command is a possibility. The language does not make it mandatory.
 
 `why play` serves a local page. The address is optional: `why play [ip:port]`. Without it, it listens on `127.0.0.1:8742`. Each page is a fragment with a `main`; the result is the exit code, or the diagnostic.
 The fragment is alone: there is no directory to import. The only visible package is the fixed package `lib`, without `main`, imported by the path `lib`. `lib.Reponse()` calls the function exported by its qualifier, and exits 42. `lib.Lire(doc)` loads a fixed file into a slice born in the arena `doc`, and `lib.Octets(buf)` sums the bytes. Exit code 42. The path is not a parameter: the package reads the `data` file of the proof's folder, and nothing else. It is not the `fichier` package of `lib-spec.md`.
-What stays refused: a lowercase name of the other package, `basse : lowercase, not visible outside the package`. This package exports functions only: it has no struct and no interface to cross. The API of a package is read higher up, at the import line.
+What stays refused: a lowercase name of the other package, `basse: lowercase, not visible outside the package`. This package exports functions only: it has no struct and no interface to cross. The API of a package is read higher up, at the import line.
 
 ## 11. The `.oo` document
 

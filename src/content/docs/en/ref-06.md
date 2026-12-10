@@ -35,7 +35,7 @@ func main() int {
 
 > In a `(T, error)` function, `return v` returns `v` and `nil`. `return error("solde")` returns the zero value of `T` and this error.
 
-**Diagnostic.** `or return : la fonction ne rend pas error` — `or return` in a function that does not return `error`. `or return attendu` — a `(T, error)` call used as `T` without `or return`. `erreur ignorée` — an ignored `error`, outside `defer` and outside `thread`.
+**Diagnostic.** `or return: the function does not return error` — `or return` in a function that does not return `error`. `or return expected` — a `(T, error)` call used as `T` without `or return`. `ignored error` — an ignored `error`, outside `defer` and outside `thread`.
 
 > A host fault stops the process. Index out of bounds, division by zero, arena exhausted. It names the file, the line and the column: `why: file:line:column: message`. It is not caught.
 
