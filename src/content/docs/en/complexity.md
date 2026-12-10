@@ -270,7 +270,7 @@ Three statuses must be distinguished:
 
 - **Why targets** a notation in which certain memory contracts are explicit in a regular syntax.
 - **The prototype implements** the `arena` block, an escape rule, and a local aliasing rule, without region annotation on `*T`.
-- **The evaluation shows** that the suite of 76 reference programs — including programs expected to be rejected with the expected diagnostic — passes, and that, on 46 integer kernels, the median Why/C execution-time ratio is approximately 1.01. The exact compiler revision, report version, and test-suite identifier will be specified in the associated report [Boussemart 2026]; binaries are available at why.noematic.eu.
+- **The evaluation shows** that the suite of 79 reference programs — including programs expected to be rejected with the expected diagnostic — passes, and that, on 46 integer kernels, the median Why/C execution-time ratio is approximately 1.01. The exact compiler revision, report version, and test-suite identifier will be specified in the associated report [Boussemart 2026]; binaries are available at why.noematic.eu.
 
 This result concerns these integer kernels and measures neither the cost of arenas nor ergonomics. The guarantee is a rule targeted by the verifier, implemented and tested by this reference suite, but **not proven** yet. Why does not provide a general verification of shared and exclusive borrows comparable to Rust's borrow checker, and does not cover, within this scope, mutable data shared between tasks.
 

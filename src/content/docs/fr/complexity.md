@@ -270,7 +270,7 @@ Il faut distinguer trois statuts :
 
 - **Why vise** une notation où certains contrats mémoire sont explicites dans une syntaxe régulière.
 - **Le prototype implémente** le bloc `arena`, une règle d'échappement et une règle d'alias locale, sans annotation de région sur `*T`.
-- **L'évaluation montre** que la suite de 76 programmes de référence — qui inclut des programmes censés être rejetés avec le diagnostic attendu — passe, et que, sur 46 noyaux entiers, le rapport médian des temps d'exécution Why/C est d'environ 1,01. La révision du compilateur, la version du rapport et l'identifiant de la suite de tests sont fixés dans le rapport associé [Boussemart 2026] ; les binaires sont disponibles sur why.noematic.eu.
+- **L'évaluation montre** que la suite de 79 programmes de référence — qui inclut des programmes censés être rejetés avec le diagnostic attendu — passe, et que, sur 46 noyaux entiers, le rapport médian des temps d'exécution Why/C est d'environ 1,01. La révision du compilateur, la version du rapport et l'identifiant de la suite de tests sont fixés dans le rapport associé [Boussemart 2026] ; les binaires sont disponibles sur why.noematic.eu.
 
 Ce résultat concerne ces noyaux entiers et ne mesure ni le coût des arènes ni l'ergonomie. La garantie est une règle ciblée par le vérificateur, implémentée et testée par cette suite de référence, mais **non prouvée** pour l'instant. Why ne fournit pas une vérification générale des emprunts partagés et exclusifs comparable au vérificateur d'emprunt de Rust, et ne couvre pas, dans ce périmètre, les données mutables partagées entre tâches.
 

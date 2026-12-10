@@ -11,20 +11,21 @@ export interface Paper {
   en: { title: string; desc: string; file: string; online?: string };
 }
 
-// Ordre dans le tableau : publiés d'abord, puis en cours, puis brouillons.
-// (La page re-tri par statut au rendu, donc l'ordre ici n'est que de confort.)
+// Ordre dans le tableau : l'ordre de lecture. Le modèle, puis la complexité,
+// puis l'étude en profondeur, puis la comparaison. La page affiche dans cet
+// ordre ; le statut est un badge, il ne trie pas.
 export const papers: Paper[] = [
   {
     id: 'overview',
     status: 'published',
     fr: {
       title: 'Why : des régions explicites sans annotation, entre C et Go',
-      desc: "Le modèle de Why, l'analyse interprocédurale des effets de stockage, et un premier état des mesures : 76 programmes de non-régression, médiane des rapports Why/C ≈ 1,01.",
+      desc: "Le modèle de Why, l'analyse interprocédurale des effets de stockage, et un premier état des mesures : 79 programmes de non-régression, médiane des rapports Why/C ≈ 1,01.",
       file: '/paper/why-overview-fr.pdf',
     },
     en: {
       title: 'Why: Explicit Regions Without Annotations, Between C and Go',
-      desc: "Why's model, interprocedural analysis of storage effects, and a first set of measurements: 76 regression programs, median Why/C ratio ≈ 1.01.",
+      desc: "Why's model, interprocedural analysis of storage effects, and a first set of measurements: 79 regression programs, median Why/C ratio ≈ 1.01.",
       file: '/paper/why-overview-en.pdf',
     },
   },

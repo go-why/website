@@ -3,11 +3,8 @@ import { papers, type PaperStatus } from '../../data/papers';
 import Doc from '../../layouts/Doc.astro';
 
 const locale = 'fr' as const;
-const rank: Record<PaperStatus, number> = { published: 0, 'in-progress': 1, draft: 2 };
 const labels: Record<PaperStatus, string> = { published: 'Publié', 'in-progress': 'En cours', draft: 'Brouillon' };
-const list = papers
-  .map((p) => ({ id: p.id, status: p.status, ...p[locale] }))
-  .sort((a, b) => rank[a.status] - rank[b.status]);
+const list = papers.map((p) => ({ id: p.id, status: p.status, ...p[locale] }));
 ---
 <Doc locale="fr" title="Papiers" layout="page">
   <h1>Papiers</h1>

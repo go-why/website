@@ -16,7 +16,7 @@ C'est le même état que dans l'article. Quatre questions :
 
 | Question | Observation |
 |---|---|
-| Le vérificateur refuse-t-il les stockages interdits ? | **76 programmes de non-régression** passent, rejets attendus compris. |
+| Le vérificateur refuse-t-il les stockages interdits ? | **79 programmes de non-régression** passent, rejets attendus compris. |
 | Le C émis est-il au niveau du C ? | **Médiane Why/C ≈ 1,02** sur 46 noyaux de calcul entier ; écart notable sur la mise à jour de table associative (**×5,39**). |
 | Que coûte un cycle d'allocation par région ? | **1,33×** face à `malloc`/`free` pour un lot de 4 Ko mis en pool ; **1,4 à 1,9×** pour 64 Ko libérés ; pic mémoire proche du C. |
 | Des programmes réels compilent-ils ? | Un serveur de fichiers et un client/serveur TLS compilent et renvoient le code attendu. |
