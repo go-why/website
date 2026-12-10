@@ -22,3 +22,5 @@ Les fichiers, le réseau, le JSON et le formatage sont une bibliothèque ; ils n
 | 8 | [Étranger](ref-08-etranger) |
 | 9 | [Produit](ref-09-produit) |
 | 10 | [Document](ref-10-document) |
+
+Le format d'un paquet C, que la page 8 nomme, est spécifié dans [c-paquet.md](c-paquet). Le template est dans `templates/c-paquet/`.
