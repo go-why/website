@@ -11,6 +11,7 @@
     "check:pages": "python3 sync_pages.py --check",
     "prebuild": "python3 sync_binaries.py",
     "build": "astro build",
+    "postbuild": "python3 sync_sitemap.py",
     "preview": "astro preview",
     "astro": "astro"
   },

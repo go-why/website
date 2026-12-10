@@ -6,6 +6,7 @@ Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
          <dépôt>/ref/NN-slug.md     -> src/content/docs/fr/ref-NN-slug.md
          <dépôt>/paper/essai-fr.md  -> src/content/docs/fr/essai.md
          <dépôt>/paper/essai.md     -> src/content/docs/en/essai.md
+         <dépôt>/CHANGELOG.md       -> src/content/docs/fr/changelog.md
 
 Le corps est le fichier du dépôt, tel quel. Le frontmatter est ajouté ici :
 titre, poids, statut et description. Les deux pages d'index portent status:
@@ -64,6 +65,13 @@ ESSAYS = (
            "the central file still grew.", True),
 )
 
+# Le journal des versions. Le dépôt n'en tient qu'un, en français : la page
+# anglaise n'existe pas, la bascule de langue retombe sur /en/.
+JOURNAL = (
+    Source("fr", "changelog.md", "", 52, ROOT / "CHANGELOG.md",
+           "Les versions de Why, ce qui a changé dans chacune.", True),
+)
+
 
 def slug(target: str) -> str:
     """Un lien .md du dépôt devient le slug de sa page du site."""
@@ -96,7 +104,7 @@ def titled(src: Source) -> Source:
 def sources() -> list:
     if not (ROOT / "why.md").is_file():
         raise SystemExit(f"✗ dépôt Why introuvable : {ROOT}\n  attendu à côté de {HERE}")
-    out = [titled(s) for s in INDEX + ESSAYS]
+    out = [titled(s) for s in INDEX + ESSAYS + JOURNAL]
     for path in sorted((ROOT / "ref").glob("[0-9][0-9]-*.md")):
         h1 = H1.search(path.read_text(encoding="utf-8"))
         if not h1:
