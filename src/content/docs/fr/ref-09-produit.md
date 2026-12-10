@@ -20,6 +20,8 @@ why run testdata/arith
 
 > `why play` sert une page locale. Chaque page est un fragment avec un `main` ; le résultat est le code de sortie, ou le diagnostic.
 
+> `why defi` sert une page locale. Le jeu : un niveau à la fois, un objectif, une épreuve fixée, et le corps à écrire. `42` est le succès.
+
 > Le `.oo` n'est pas lié dans le `.wo`. Le remplacer ne recompile pas le programme.
 
 **Diagnostic.** `il manque le .wo` — `why run monde.oo` sans `.wo` dans le répertoire courant. `document absent` — le fichier `.oo` n'existe pas.
