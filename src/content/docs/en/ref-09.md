@@ -1,29 +1,116 @@
 ---
-title: "Product"
-weight: 9
+title: "Foreign"
+weight: 8
 ---
 
-The `.wo` is a native binary, without a Why runtime. `why run` on a directory compiles and runs. `why run monde.oo` passes a document to the `.wo` already there. Editing that file does not recompile the program.
+`extern` is a hand-written signature. Why does not parse C headers. `defer` frees what C allocated, because the arena only frees what it created.
 
-> `why build [directory]` reads the `.wc` of a directory and writes a `.wo`. Without `main`, the `.wo` is a lib. With `main`, it is a binary. A binary can link `.wo` libs. The format is a single file, without a Why runtime. The arenas are calls inserted by the compiler, not a dynamic library.
+> `extern func` declares a C function, hand-written signature. Why does not free memory allocated by C. `defer` does. No parsed header.
 
-> `why run [directory]` writes the same `.wo` as `why build`, then runs it. The exit code is its own.
+> An `extern` takes and returns `int`, `string` and `[]u8`. Any other type is refused.
 
-> `why run monde.oo` loads the current `.wo` and passes it the document. It does not compile. The path of the document is the argument of the process.
+> A `string` passed to C is the pointer to the bytes, then their count. Why does not add the null byte.
+
+> A `[]u8` passed to C is the pointer to the bytes, then their count. These bytes survive the call. C writes into them. It does not allocate them.
+
+> A `string` or a `[]u8` returned by C is the pointer to the bytes, then their count. Why makes a value of it. It does not add the null byte and does not attach these bytes to an arena.
+
+**Diagnostic.** `extern expects int, string, or []u8` — a type other than `int`, `string` or `[]u8` in the signature.
+
+## C-Package
+
+A C-package is a directory that binds C to Why. The C is hand-written. Why does not parse headers. The build compiles the C and links it to the binary.
+
+### Layout
+
+| File | Required | Role |
+|---|---|---|
+| `*.wc` | ✅ | The `extern func` + the Why API (struct, methods, errors) |
+| `*.c` | ✅ | The C shim, hand-written |
+| `link` | optional | One linker flag per line |
+| `data` | optional | Test data for `preuve()` |
+
+The `.c` name follows the domain: `os.c`, `lmdb.c`, `snap.c`. An imported package has no `main`; the proof that has a `main` is the program.
+
+### Type mapping
+
+| Why | C (parameter) | C (return) |
+|---|---|---|
+| `int` | `intptr_t v_nom` | `intptr_t` |
+| `string` | `const uint8_t *v_nom, intptr_t v_nom_n` | `struct why_raw` |
+| `[]u8` | `uint8_t *v_nom, intptr_t v_nom_n` | `struct why_raw` |
+
+The C name is `v_` followed by the Why name. The length is `v_` followed by the name and `_n`. A `string` has no null byte; C copies and adds the null if the system requires it.
+
+### The return struct
+
+```c
+struct why_raw {
+    uint8_t *p;    // pointer to the bytes
+    intptr_t n;    // byte count
+};
+```
+
+C does not return a pointer taken from an argument. It may return a pointer to static memory. Why does not attach these bytes to an arena. C remains the owner.
+
+### Naming
+
+C functions use a domain prefix to avoid collisions with system C. The prefix is short, lowercase, followed by an underscore. It is the same for all functions in the package.
+
+| Why | C |
+|---|---|
+| `Open` | `os_open` |
+| `Read` | `os_read` |
+| `Close` | `os_close` |
+
+The C name is the name written in `extern func`. Why does not prefix it.
+
+### Error codes
+
+Error codes are negative. They are defined by the package.
+
+| Code | Meaning | Why |
+|---|---|---|
+| `-1` | absent | `error("absent")` |
+| `-2` | refused | `error("refuse")` |
+| `-3` | truncated | `error("coupe")` |
+| `-4` | full | `error("plein")` |
+| `-5` | closed | `error("ferme")` |
+
+The mapping is done in Why, after each `extern` call:
 
 ```
-why build testdata/arith
-why run testdata/arith
+h := os_open(nom)
+if h == -4 {
+  return error("plein")
+}
+if h < 0 {
+  return error("absent")
+}
 ```
 
-> `why play` serves a local page. Each page is a fragment with a `main`; the result is the exit code, or the diagnostic.
+The most specific code first, then the catch-all `h < 0`.
 
-> `why defi` serves a local page. The game: one level at a time, an objective, a fixed test, and the body to write. `42` is success.
+### Build
 
-> The `.oo` is not linked in the `.wo`. Replacing it does not recompile the program.
+| Aspect | Rule |
+|---|---|
+| C standard | `-std=c11 -fwrapv -fno-strict-aliasing -O2` |
+| C++ standard | `-std=c++17` (`.cc`, `.cpp`, `.cxx` files) |
+| Compiler | `CC` or `cc` (C); `CXX` or `c++` (C++) |
+| Link | Flags from the `link` file, one per line |
+| Library | Package with sidecars but no `main` → `.o` |
+| Import | `import` recompiles the imported package's `.c` into the host binary |
 
-**Diagnostic.** `the .wo is missing` — `why run monde.oo` without a `.wo` in the current directory. `document missing` — the `.oo` file does not exist.
+`.cc`, `.cpp`, `.cxx` files must use `extern "C"` on their functions, otherwise the name is mangled and linking fails.
 
-**State.** Compiled: functions, structs, methods, interfaces, slices, maps, `arena`, `arena thread`, `defer`, `error`, `or return`, stored pointer, guard, generics, `thread call`, `chan[T](n)`, `for v in c`, `select`, `freeze`, `arena shared`, `import`, `+=` and the same family.
+### Memory
 
-**Not yet compiled.** The `.oo` document as a target of `why build`.
+- C owns its memory.
+- Why does not attach C memory to an arena.
+- `defer` can call a C cleanup function.
+- No hidden allocations.
+
+### Reference
+
+The full specification is in `c-paquet.md` at the repo root. The author's guide is in [C-Package](c-paquet).

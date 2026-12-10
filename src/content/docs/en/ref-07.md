@@ -1,26 +1,42 @@
 ---
-title: "Concurrency"
-weight: 7
+title: "Errors"
+weight: 6
 ---
 
-The thread is that of the system. Why has no scheduler: the ceiling stays that of C. The brace that launches waits: the author writes no handle. The channel copies or moves, so that a pointer does not enter another thread's arena.
+`error` is a value; it comes back with the result. `or return` propagates it. A host fault stops the process: it is not an error the program catches.
 
-> A thread is launched with `thread call`. The thread has its stack and its `arena thread`, which dies when its call returns. No goroutine. No growable stack. No scheduling runtime.
+> `error` is a type. `nil` means no error. `nil` is its zero value. `e := error` is `nil`. An error is created with `error("solde")`. `error("")` is `nil`.
 
-> The brace that contains the `thread` waits for it. An `if`, an `else`, an `arena`, a `select` arm and the body of a function are such braces. The body of a `for` is not.
+> It is compared with `==`. `error("solde") == error("solde")` is true. `error("solde") == nil` is false.
 
-> `chan[T](n)` opens `n` slots. The queue does not grow. `n` zero is a rendezvous: the value is copied, then both continue.
+```
+func bon() error {
+  return nil
+}
 
-> Copying is `the guard does not copy`. `=` and `return` move it. The source becomes empty. The compiler closes it at the end of the name that holds it. The author does not write `close`.
+func solde() error {
+  return error("solde")
+}
 
-> `c.send(v)` returns `error`. A full queue blocks. `nil` means `v` entered. `c.receive()` returns `(T, error)`. An empty queue blocks.
+func main() int {
+  if bon() != nil {
+    return 1
+  }
+  if solde() == error("solde") {
+    return 42
+  }
+  return 0
+}
+```
 
-> `p := freeze(x)` moves `x`. `freeze` marks the storage. A write that reaches this storage is `freeze`.
+> `(T, error)` is the only multi-result form. The second type is `error`.
 
-> `arena shared name { }` dies at the brace, after waiting for the threads launched inside. `name.make` and `name.append` stay on the thread that opened the block.
+> `appel() or return` follows a call. If the call returns `(T, error)`, the expression is `T`. `nil` lets it continue. Otherwise the current function returns this error.
 
-> `select` returns an `error`. The first ready arm, in text order, runs. No `default`.
+> In a `(T, error)` function, `return v` returns `v` and `nil`. `return error("solde")` returns the zero value of `T` and this error.
 
-**Diagnostic.** `thread expects a call` — `thread` without a call. `the guard does not copy` — copying a channel. `moved guard` — sending or receiving on an empty name. `the channel stays a name` — a channel in a field, a slice or a map. `the pointer does not escape` — an argument that does not survive the call. `shared arena` — passing a shared arena to a `thread`. `select expects an arm` — `select` without an arm. `case outside select` — `case` outside `select`. `alias` — a write to a `freeze` storage that still has a mutable alias.
+**Diagnostic.** `or return: the function does not return error` — `or return` in a function that does not return `error`. `or return expected` — a `(T, error)` call used as `T` without `or return`. `ignored error` — an ignored `error`, outside `defer` and outside `thread`.
 
-**Not in this version.** `entree[T](n)` and `sortie[T](n)`. The goroutine. The growable stack. The scheduler.
+> A host fault stops the process. Index out of bounds, division by zero, arena exhausted. It names the file, the line and the column: `why: file:line:column: message`. It is not caught.
+
+**Not in this version.** `try`, `catch`, a catchable panic.

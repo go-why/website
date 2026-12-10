@@ -1,6 +1,6 @@
 {
-  "version": "4099a4e-dirty",
-  "generatedAt": "2026-11-22T16:58:01Z",
+  "version": "v0.1.0",
+  "generatedAt": "2026-12-10T12:12:50Z",
   "binaries": [
     {
       "name": "why-darwin-amd64.zip",
@@ -8,8 +8,8 @@
       "tool": "why",
       "os": "darwin",
       "arch": "amd64",
-      "sizeBytes": 3457816,
-      "sha256": "f381085b51ade71acf9cb6a309bf31a7b5ac744314aaded3757f55bf0c4a0eab"
+      "sizeBytes": 3584774,
+      "sha256": "b95e93feb36cb7afab0f7b87d57536fcecdd139f54a62f477f78d28d76353f51"
     },
     {
       "name": "why-darwin-arm64.zip",
@@ -17,8 +17,8 @@
       "tool": "why",
       "os": "darwin",
       "arch": "arm64",
-      "sizeBytes": 3160910,
-      "sha256": "6b827eff13b5ecc7f0180471cfd72c47d60936960da89cbe1a8bb3418f08773f"
+      "sizeBytes": 3276851,
+      "sha256": "11a7914604ddb3e5a857088eff7408d0167b27fdacb4a73777780dc082c9f7e1"
     },
     {
       "name": "why-linux-amd64.zip",
@@ -26,8 +26,8 @@
       "tool": "why",
       "os": "linux",
       "arch": "amd64",
-      "sizeBytes": 3417211,
-      "sha256": "90664a4cd7c972532d614d6a1af8edfda0d9b65da37ddf5d777f029eb4c6e508"
+      "sizeBytes": 3540665,
+      "sha256": "3fbfd506bbe72bd509fdbfb63e4609fba06efc252170b7e89b0d7dfccbeed795"
     },
     {
       "name": "why-linux-arm64.zip",
@@ -35,8 +35,8 @@
       "tool": "why",
       "os": "linux",
       "arch": "arm64",
-      "sizeBytes": 3061336,
-      "sha256": "afe370fd67d03b39ea9fc9a7e53ba38f0b3182ad6a4e25631bfd2c239ee82879"
+      "sizeBytes": 3172316,
+      "sha256": "550da41e52100949f9658beacb22c16d7bb96967e53115e3d66c75c66cb8e934"
     },
     {
       "name": "why-lsp-darwin-amd64.zip",
@@ -44,8 +44,8 @@
       "tool": "why-lsp",
       "os": "darwin",
       "arch": "amd64",
-      "sizeBytes": 1797093,
-      "sha256": "a0f5ba93c391fe72ff6a9f189ddfd66c2e0b6a65d4c98fe2ec9da6b3ece11e94"
+      "sizeBytes": 1818014,
+      "sha256": "70f207d19d93d7a27d03f29128b2f5eecdbca3e6d0c35177ae150e88a4090f2a"
     },
     {
       "name": "why-lsp-darwin-arm64.zip",
@@ -53,8 +53,8 @@
       "tool": "why-lsp",
       "os": "darwin",
       "arch": "arm64",
-      "sizeBytes": 1643841,
-      "sha256": "1f4a7192e019d64dcbe33b21d92b69a7ce402df4ef7298a09235855fc678267f"
+      "sizeBytes": 1662516,
+      "sha256": "731becdbae3f2391d4799fc776a4c08d3062a577253b2f0541e7d5134ddac026"
     },
     {
       "name": "why-lsp-linux-amd64.zip",
@@ -62,8 +62,8 @@
       "tool": "why-lsp",
       "os": "linux",
       "arch": "amd64",
-      "sizeBytes": 1783146,
-      "sha256": "272aa291411b4681554fdb5f8809543f032bf50d1d45f472858588e50d44bc8c"
+      "sizeBytes": 1804356,
+      "sha256": "56480a7b596459576821b36eed8524f6f54ddc7337e177e3ae5fbe4d2e7e024d"
     },
     {
       "name": "why-lsp-linux-arm64.zip",
@@ -71,8 +71,8 @@
       "tool": "why-lsp",
       "os": "linux",
       "arch": "arm64",
-      "sizeBytes": 1597022,
-      "sha256": "dc382f042fb8186df982fa915fd605d87e7462901b0398c1c90beb82ffbb69f9"
+      "sizeBytes": 1615114,
+      "sha256": "13a36d9046af0fa542db4fb3010c5131ee4aeb6d10a6605f961cc17e6446c6bb"
     },
     {
       "name": "why-lsp-windows-amd64.zip",
@@ -80,8 +80,8 @@
       "tool": "why-lsp",
       "os": "windows",
       "arch": "amd64",
-      "sizeBytes": 1832595,
-      "sha256": "87a09593b2fa97db34976ab0636b1a755d1ff4315e27b91ff937e797ccbe29b7"
+      "sizeBytes": 1852297,
+      "sha256": "2dcd003ac47c49fc0ee2910a790c9f78c65bc60622a7c5b1a494051f90001c2e"
     },
     {
       "name": "why-lsp-windows-arm64.zip",
@@ -89,8 +89,8 @@
       "tool": "why-lsp",
       "os": "windows",
       "arch": "arm64",
-      "sizeBytes": 1629081,
-      "sha256": "429f7690c6bf03a6dd9ae320b030ca44088077291ed05a096b1c3d623aa9b919"
+      "sizeBytes": 1644236,
+      "sha256": "fb4a9f7db8ef2e4a64068d3b5808018af908e5cf20dbf49d2787d22fdce9918a"
     },
     {
       "name": "why-windows-amd64.zip",
@@ -98,8 +98,8 @@
       "tool": "why",
       "os": "windows",
       "arch": "amd64",
-      "sizeBytes": 3501113,
-      "sha256": "bfa4abcc2a759e4db0ff4505edc7366049d4025e588f14d5a32702d467625535"
+      "sizeBytes": 3626817,
+      "sha256": "b73314a097399571e911d86231e6292ac4543167cf9a1ad365bb63a8dc0f7ee9"
     },
     {
       "name": "why-windows-arm64.zip",
@@ -107,8 +107,8 @@
       "tool": "why",
       "os": "windows",
       "arch": "arm64",
-      "sizeBytes": 3108243,
-      "sha256": "846305352d4407c7b6dc65eaa02d489ad3a82dfa3776cd543d6a5980a5bcab17"
+      "sizeBytes": 3220178,
+      "sha256": "5c840646b2d4d0c572064fc75f729835deaec1e663366e19160b39761908585c"
     }
   ]
 }

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Archive les binaires construits en .zip pour le site Astro et émet un manifeste.
 
-Source : <racine du dépôt>/dist  (produit par ./build-all.sh)
-Cible  : site-astro/public/bin/*.zip  (servi tel quel par le build Astro)
-Manifeste : site-astro/src/data/binaries.json  (os, arch, taille, sha256 du .zip)
+Source : <racine du dépôt why>/dist  (produit par ./build-all.sh)
+Cible  : public/bin/*.zip  (servi tel quel par le build Astro)
+Manifeste : src/data/binaries.json  (os, arch, taille, sha256 du .zip)
 
 Le .zip est nommé par plateforme (<outil>-<os>-<arch>.zip) ; à l'intérieur,
 le binaire porte le nom de la commande (why / why-lsp, avec .exe sur Windows),
@@ -11,6 +11,10 @@ pour être utilisable tel quel dès la décompression.
 
 Usage :
     python3 sync_binaries.py
+
+La racine du dépôt why se lit dans WHY_ROOT, puis dans le voisin <parent>/why,
+puis dans le parent. C'est elle qui porte build-all.sh, dist/, et le git que
+`why version` doit décrire.
 
 Deux modes :
   • dist/ présent → (re)zippe les binaires frais et réécrit le manifeste (dev local).
@@ -23,6 +27,7 @@ fichier obsolète ne subsiste.
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -30,8 +35,25 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent        # site-astro/
-ROOT = HERE.parent                            # racine du dépôt
+HERE = Path(__file__).resolve().parent        # why-site/
+
+
+def root() -> Path:
+    """Racine du dépôt why : celle qui porte build-all.sh et dist/.
+
+    Le site est son propre dépôt, posé à côté de why. WHY_ROOT surcharge.
+    Sans aucun candidat, on rend le parent : dist/ manquera et le repli
+    des artefacts commités prendra la main, comme en CI.
+    """
+    env = os.environ.get("WHY_ROOT")
+    candidates = ([Path(env).resolve()] if env else []) + [HERE.parent / "why", HERE.parent]
+    for c in candidates:
+        if (c / "build-all.sh").is_file():
+            return c
+    return candidates[-1]
+
+
+ROOT = root()
 DIST = ROOT / "dist"
 OUT_BIN = HERE / "public" / "bin"
 OUT_DATA = HERE / "src" / "data"
