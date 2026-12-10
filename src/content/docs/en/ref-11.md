@@ -1,6 +1,6 @@
 ---
 title: "Document"
-weight: 10
+weight: 11
 ---
 
 A `.oo` document is a possibility. SemCards, the prototype, may use it. The card has a name, a prototype, slots, methods. It is not Why: `arena` is not a word of `.oo`.

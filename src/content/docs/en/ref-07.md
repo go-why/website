@@ -1,6 +1,6 @@
 ---
 title: "Errors"
-weight: 6
+weight: 7
 ---
 
 `error` is a value; it comes back with the result. `or return` propagates it. A host fault stops the process: it is not an error the program catches.

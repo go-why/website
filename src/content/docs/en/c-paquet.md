@@ -253,4 +253,4 @@ The three test packages:
 
 ## Reference
 
-The full specification is in `c-paquet.md` at the repo root. The language reference is in [Foreign](ref-08).
+The full specification is in `c-paquet.md` at the repo root. The language reference is in [Foreign](ref-09).

@@ -1,6 +1,6 @@
 ---
 title: "Foreign"
-weight: 8
+weight: 9
 ---
 
 `extern` is a hand-written signature. Why does not parse C headers. `defer` frees what C allocated, because the arena only frees what it created.

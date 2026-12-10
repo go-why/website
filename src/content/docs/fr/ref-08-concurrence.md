@@ -1,6 +1,6 @@
 ---
 title: "Concurrence"
-weight: 7
+weight: 8
 ---
 
 # Concurrence

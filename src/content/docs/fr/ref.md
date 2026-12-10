@@ -17,10 +17,11 @@ Les fichiers, le réseau, le JSON et le formatage sont une bibliothèque ; ils n
 | 3 | [Mémoire](ref-03-memoire) |
 | 4 | [Fonctions et méthodes](ref-04-fonctions) |
 | 5 | [Interfaces et composition](ref-05-interfaces) |
-| 6 | [Erreurs](ref-06-erreurs) |
-| 7 | [Concurrence](ref-07-concurrence) |
-| 8 | [Étranger](ref-08-etranger) |
-| 9 | [Produit](ref-09-produit) |
-| 10 | [Document](ref-10-document) |
+| 6 | [Génériques](ref-06-generiques) |
+| 7 | [Erreurs](ref-07-erreurs) |
+| 8 | [Concurrence](ref-08-concurrence) |
+| 9 | [Étranger](ref-09-etranger) |
+| 10 | [Produit](ref-10-produit) |
+| 11 | [Document](ref-11-document) |
 
-Le format d'un paquet C, que la page 8 nomme, est spécifié dans [c-paquet.md](c-paquet). Le template est dans `templates/c-paquet/`.
+Le format d'un paquet C, que la page 9 nomme, est spécifié dans [c-paquet.md](c-paquet). Le template est dans `templates/c-paquet/`.

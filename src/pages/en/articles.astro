@@ -8,7 +8,7 @@ const name = (id: string) => norm(id).slice(locale.length + 1);
 const urlOf = (id: string) => `/${locale}/${name(id)}`;
 
 // Top-level articles: the landing page (index) and the Reference chapters
-// (ref-01…ref-10) are excluded — they are chapters of "Reference".
+// (ref-01…ref-11) are excluded — they are chapters of "Reference".
 const all = (await getCollection('docs')).filter((d) => norm(d.id).startsWith(`${locale}/`));
 const articles = all
   .filter((d) => name(d.id).split('/').length === 1)

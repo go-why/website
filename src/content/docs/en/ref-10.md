@@ -1,6 +1,6 @@
 ---
 title: "Product"
-weight: 9
+weight: 10
 ---
 
 The `.wo` is a native binary, without a Why runtime. `why run` on a directory compiles and runs. `why run monde.oo` passes a document to the `.wo` already there. Editing that file does not recompile the program.

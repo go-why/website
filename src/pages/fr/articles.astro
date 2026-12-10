@@ -8,7 +8,7 @@ const name = (id: string) => norm(id).slice(locale.length + 1);
 const urlOf = (id: string) => `/${locale}/${name(id)}`;
 
 // Articles de premier niveau : on exclut la page d'accueil (index) et les
-// sous-pages de la référence (ref-01…ref-10), qui sont des chapitres de « Référence ».
+// sous-pages de la référence (ref-01…ref-11), qui sont des chapitres de « Référence ».
 const all = (await getCollection('docs')).filter((d) => norm(d.id).startsWith(`${locale}/`));
 const articles = all
   .filter((d) => name(d.id).split('/').length === 1)
