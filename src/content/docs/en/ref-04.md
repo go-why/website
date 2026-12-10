@@ -1,6 +1,6 @@
 ---
 title: "Functions and methods"
-weight: 4
+weight: 104
 ---
 
 A single form, `func`. The method is that form with a receiver `me`. `or return` propagates the error, instead of a comparison after each call.

@@ -1,6 +1,6 @@
 ---
 title: "Memory"
-weight: 3
+weight: 103
 ---
 
 The `arena` block is the added idea. The author names the brace that is the death; he does not write `free`. The stack, the block and `arena thread` are the three deaths one can point to.

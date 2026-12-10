@@ -1,6 +1,6 @@
 ---
 title: "Concurrency"
-weight: 8
+weight: 108
 ---
 
 The thread is that of the system. Why has no scheduler: the ceiling stays that of C. The brace that launches waits: the author writes no handle. The channel copies or moves, so that a pointer does not enter another thread's arena.

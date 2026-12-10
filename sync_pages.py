@@ -65,6 +65,14 @@ ESSAYS = (
            "the central file still grew.", True),
 )
 
+# Les chapitres de référence portent 100 + le numéro de la section de why.md.
+# Leur numéro seul (1…11) partageait l'échelle des pages d'index : « Produit »
+# valait 10 comme la Spécification. Les deux échelles se croisaient sans que
+# rien le montre — la nav trie les chapitres à part, le tie était inerte, mais
+# un poids lu isolément ne dit pas dans quelle liste il compte. Cent écarte les
+# deux échelles et garde le numéro lisible.
+REF = 100
+
 # Le journal des versions. Le dépôt n'en tient qu'un, en français : la page
 # anglaise n'existe pas, la bascule de langue retombe sur /en/.
 JOURNAL = (
@@ -110,7 +118,7 @@ def sources() -> list:
         if not h1:
             raise SystemExit(f"✗ {path.name} : pas de titre H1, le frontmatter n'a rien à lire")
         out.append(Source("fr", "ref-" + path.name, h1.group(1),
-                          int(NUM.match(path.name).group(1)), path, "", False))
+                          REF + int(NUM.match(path.name).group(1)), path, "", False))
     return out
 
 

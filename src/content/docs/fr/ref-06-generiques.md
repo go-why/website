@@ -1,6 +1,6 @@
 ---
 title: "Génériques"
-weight: 6
+weight: 106
 ---
 
 # Génériques

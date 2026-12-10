@@ -1,6 +1,6 @@
 ---
 title: "Interfaces and composition"
-weight: 5
+weight: 105
 ---
 
 The interface is the list of methods. The struct stays in its package, the caller sees only the methods. Composition names the field: `Boite` is not a `Compte`. No inheritance.

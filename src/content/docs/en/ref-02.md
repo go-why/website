@@ -1,6 +1,6 @@
 ---
 title: "Values"
-weight: 2
+weight: 102
 ---
 
 A single number, the machine-word integer. `string` is bytes, not Unicode text. The header of a slice or a map carries its arena, so that the life of the bytes has a name.

@@ -1,6 +1,6 @@
 ---
 title: "Lexicon"
-weight: 1
+weight: 101
 ---
 
 A file reads on its own. Two spaces, a newline, `//`. The capital is the package boundary. A name does not hide another: the reader sees the single meaning.

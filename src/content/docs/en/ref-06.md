@@ -1,6 +1,6 @@
 ---
 title: "Generics"
-weight: 6
+weight: 106
 ---
 
 `Pile[T]` is one text and several concrete functions. The C sees only those functions. The constraint is an interface, so that there is no second constraint language.
