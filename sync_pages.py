@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Régénère les pages du site dérivées du dépôt.
 
-Source : <dépôt>/why.md           -> src/content/docs/fr/spec.md
-         <dépôt>/ref/README.md    -> src/content/docs/fr/ref.md
-         <dépôt>/ref/NN-slug.md   -> src/content/docs/fr/ref-NN-slug.md
+Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
+         <dépôt>/ref/README.md      -> src/content/docs/fr/ref.md
+         <dépôt>/ref/NN-slug.md     -> src/content/docs/fr/ref-NN-slug.md
+         <dépôt>/paper/essai-fr.md  -> src/content/docs/fr/essai.md
+         <dépôt>/paper/essai.md     -> src/content/docs/en/essai.md
 
 Le corps est le fichier du dépôt, tel quel. Le frontmatter est ajouté ici :
-titre et poids. Les deux pages d'index portent en plus status: published.
+titre, poids, statut et description. Les deux pages d'index portent status:
+published ; les essais portent leur description, lue ici et non dans le dépôt.
 
 Un lien vers un .md devient le slug de la page du site :
     c-paquet.md        -> c-paquet
@@ -17,30 +20,48 @@ Pile[int](0) ne visent aucun .md.
 
 Le dépôt Why est un frère de ce site, pas un enfant : ROOT est donc nommé.
 
-Les pages anglaises et le tutoriel c-paquet ne sont pas dérivées : écrites à
-la main, ce script ne les touche pas.
+Les autres pages anglaises et le tutoriel c-paquet ne sont pas dérivées :
+écrites à la main, ce script ne les touche pas.
 
 Usage :
-    python3 sync_pages.py            # réécrit les douze pages
+    python3 sync_pages.py            # réécrit les pages dérivées
     python3 sync_pages.py --check    # n'écrit rien, sort non vide s'il y a une dérive
 """
 
 import re
 import sys
+from collections import namedtuple
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "why"
-FR = HERE / "src" / "content" / "docs" / "fr"
+DOCS = HERE / "src" / "content" / "docs"
+FR = DOCS / "fr"
 
 LINK = re.compile(r"\]\(([^)]+\.md)\)")
 NUM = re.compile(r"^(\d\d)-")
 H1 = re.compile(r"^# (.+)$", re.MULTILINE)
 
+# Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt.
+Source = namedtuple("Source", "locale name title weight src desc published")
+
 # Les deux pages d'index : titre et poids fixes, leur H1 ne les donne pas.
 INDEX = (
-    ("spec.md", "Spécification", 10, ROOT / "why.md"),
-    ("ref.md", "Référence", 20, ROOT / "ref" / "README.md"),
+    Source("fr", "spec.md", "Spécification", 10, ROOT / "why.md", "", True),
+    Source("fr", "ref.md", "Référence", 20, ROOT / "ref" / "README.md", "", True),
+)
+
+# Les essais : écrits dans paper/ du dépôt, en deux langues, même structure.
+# Le titre vient de leur H1 ; la description n'y figure pas, elle est d'ici.
+ESSAYS = (
+    Source("fr", "pike.md", "", 55,
+           ROOT / "paper" / "article-pike-thompson-why-fr.md",
+           "Les cinq règles de Rob Pike mesurées sur un vrai compilateur : Why les tient, "
+           "et le fichier central a quand même grossi.", True),
+    Source("en", "pike.md", "", 55,
+           ROOT / "paper" / "article-pike-thompson-why.md",
+           "Rob Pike's five rules measured against a real compiler: Why keeps them, and "
+           "the central file still grew.", True),
 )
 
 
@@ -52,23 +73,36 @@ def slug(target: str) -> str:
     return name[:-3]
 
 
-def page(title: str, weight: int, published: bool, body: str) -> str:
-    head = ["---", f'title: "{title}"', f"weight: {weight}"]
-    if published:
+def page(src: Source, body: str) -> str:
+    head = ["---", f'title: "{src.title}"', f"weight: {src.weight}"]
+    if src.published:
         head.append('status: "published"')
+    if src.desc:
+        head.append(f'description: "{src.desc}"')
     head.append("---")
     return "\n".join(head) + "\n\n" + body
+
+
+def titled(src: Source) -> Source:
+    """La source avec son titre : celui du H1 si la table ne le donne pas."""
+    if src.title:
+        return src
+    h1 = H1.search(src.src.read_text(encoding="utf-8"))
+    if not h1:
+        raise SystemExit(f"✗ {src.src.name} : pas de titre H1, le frontmatter n'a rien à lire")
+    return src._replace(title=h1.group(1))
 
 
 def sources() -> list:
     if not (ROOT / "why.md").is_file():
         raise SystemExit(f"✗ dépôt Why introuvable : {ROOT}\n  attendu à côté de {HERE}")
-    out = list(INDEX)
+    out = [titled(s) for s in INDEX + ESSAYS]
     for path in sorted((ROOT / "ref").glob("[0-9][0-9]-*.md")):
         h1 = H1.search(path.read_text(encoding="utf-8"))
         if not h1:
             raise SystemExit(f"✗ {path.name} : pas de titre H1, le frontmatter n'a rien à lire")
-        out.append(("ref-" + path.name, h1.group(1), int(NUM.match(path.name).group(1)), path))
+        out.append(Source("fr", "ref-" + path.name, h1.group(1),
+                          int(NUM.match(path.name).group(1)), path, "", False))
     return out
 
 
@@ -76,18 +110,19 @@ def main() -> None:
     check = "--check" in sys.argv[1:]
     changed, stale = [], []
 
-    for name, title, weight, src in sources():
-        text = page(title, weight, name in ("spec.md", "ref.md"),
-                    LINK.sub(lambda m: "](" + slug(m.group(1)) + ")", src.read_text(encoding="utf-8")))
-        dst = FR / name
+    for src in sources():
+        body = LINK.sub(lambda m: "](" + slug(m.group(1)) + ")",
+                        src.src.read_text(encoding="utf-8"))
+        text = page(src, body)
+        dst = DOCS / src.locale / src.name
         if dst.is_file() and dst.read_text(encoding="utf-8") == text:
             continue
-        changed.append(name)
+        changed.append(f"{src.locale}/{src.name}")
         if not check:
             dst.write_text(text, encoding="utf-8")
 
     # Une page sur le disque que le dépôt ne produit plus est un résidu.
-    wanted = {name for name, _, _, _ in sources()}
+    wanted = {s.name for s in sources() if s.locale == "fr"}
     stray = sorted(p.name for p in FR.glob("ref-*.md") if p.name not in wanted)
 
     for name in changed:

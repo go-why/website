@@ -12,8 +12,8 @@ export interface Paper {
 }
 
 // Ordre dans le tableau : l'ordre de lecture. Le modèle, puis la complexité,
-// puis l'étude en profondeur, puis la comparaison. La page affiche dans cet
-// ordre ; le statut est un badge, il ne trie pas.
+// puis l'étude en profondeur, puis la comparaison, puis les essais. La page
+// affiche dans cet ordre ; le statut est un badge, il ne trie pas.
 export const papers: Paper[] = [
   {
     id: 'overview',
@@ -71,6 +71,22 @@ export const papers: Paper[] = [
       title: 'Rust and Why: Two Answers to the Dangling Reference',
       desc: 'A direct comparison of Rust and Why on dangling-reference prevention without a garbage collector: what each verifies, what each refuses, and where the two stop at the same place.',
       file: '/paper/rust-why-en.pdf',
+    },
+  },
+  {
+    id: 'pike',
+    status: 'published',
+    fr: {
+      title: 'Plus simple, pas plus court',
+      desc: "Les cinq règles de Rob Pike mesurées sur un vrai compilateur : Why les tient, et le fichier central a quand même grossi.",
+      file: '/paper/pike-fr.pdf',
+      online: '/fr/pike',
+    },
+    en: {
+      title: 'Simpler, not shorter',
+      desc: "Rob Pike's five rules measured against a real compiler: Why keeps them, and the central file still grew.",
+      file: '/paper/pike-en.pdf',
+      online: '/en/pike',
     },
   },
 ];
