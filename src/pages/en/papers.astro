@@ -6,7 +6,7 @@ const locale = 'en' as const;
 const labels: Record<PaperStatus, string> = { published: 'Published', 'in-progress': 'In progress', draft: 'Draft' };
 const list = papers.map((p) => ({ id: p.id, status: p.status, ...p[locale] }));
 ---
-<Doc locale="en" title="Papers" layout="page">
+<Doc locale="en" title="Papers" layout="page" description="Papers about Why, available as downloadable PDFs.">
   <h1>Papers</h1>
   <p class="lead">Papers about Why, available as downloadable PDFs.</p>
   <ul class="art-list">

@@ -8,11 +8,13 @@ interface Props {
   // docs : barre latérale + contenu (référence, spec…) ; page : colonne
   // centrée sans barre latérale ; landing : plein cadre (accueil).
   layout?: 'docs' | 'page' | 'landing';
+  // Méta-description. Absente, celle de la langue sert.
+  description?: string;
 }
-const { title, locale, layout = 'docs' } = Astro.props;
+const { title, locale, layout = 'docs', description } = Astro.props;
 const siteTitle = 'Why';
+const siteUrl = 'https://why.noematic.eu';
 const langLabel = locale === 'fr' ? 'Français' : 'English';
-const otherLocale = locale === 'fr' ? 'en' : 'fr';
 const dlUrl = locale === 'fr' ? '/fr/telechargement' : '/en/download';
 const papersUrl = locale === 'fr' ? '/fr/papiers' : '/en/papers';
 const labels = {
@@ -25,11 +27,13 @@ const labels = {
         description: 'Statically compiled, no runtime — one binary, ready to go.',
         contact: 'Contact' },
 }[locale];
+const desc = description || labels.description;
 const norm = (id: string) => id.replace(/\/index(\.md)?$/, '').replace(/\.md$/, '');
 const name = (id: string) => norm(id).slice(locale.length + 1);
 const urlOf = (id: string) => `/${locale}/${name(id)}`;
 
-const all = (await getCollection('docs')).filter((d) => norm(d.id).startsWith(`${locale}/`));
+const docs = await getCollection('docs');
+const all = docs.filter((d) => norm(d.id).startsWith(`${locale}/`));
 
 const topLevel = all
   .filter((d) => norm(d.id).split('/').length === 2 && name(d.id) !== 'index')
@@ -48,6 +52,37 @@ const nav = sections.map((s) => {
 
 const cur = Astro.url.pathname.replace(/\/$/, '');
 const active = (u: string) => cur === u || cur.startsWith(u + '/');
+
+// Bascule de langue : la page équivalente de l'autre langue, ou la racine de
+// cette langue si elle n'existe pas. Les identifiants ne se correspondent pas
+// d'eux-mêmes — FR ref-01-lexique ↔ EN ref-01, FR outils ↔ EN tools, FR
+// papiers ↔ EN papers — donc on apparie sur une clé normalisée, plus une table
+// pour les écarts. La même règle est dans sync_sitemap.py : en changer une,
+// changer l'autre.
+const curName = cur.slice(locale.length + 2);
+const ALIAS: Record<string, string> = { outils: 'tools' };
+// Pages hors collection : le corpus ne les voit pas, la table nomme donc leur
+// vis-à-vis. L'identité vaut pour un nom qui ne se traduit pas.
+const ROUTES: Record<string, string> = {
+  articles: 'articles',
+  papiers: 'papers', papers: 'papiers',
+  telechargement: 'download', download: 'telechargement',
+};
+// Le numéro de chapitre suffit comme clé : « ref-01-lexique » et « ref-01 »
+// portent le même, le nom du chapitre ne se traduit pas.
+const key = (n: string) => ALIAS[n] ?? n.replace(/^(.*)-(\d\d)(?:-.*)?$/, '$1-$2');
+const nameIn = (id: string, loc: string) => norm(id).slice(loc.length + 1);
+const paired = (loc: string) => {
+  if (ROUTES[curName]) return `/${loc}/${ROUTES[curName]}`;
+  const hit = docs.find((d) => norm(d.id).startsWith(`${loc}/`) && key(nameIn(d.id, loc)) === key(curName));
+  return hit ? `/${loc}/${nameIn(hit.id, loc)}` : `/${loc}`;
+};
+const langUrl = { fr: paired('fr'), en: paired('en') };
+// URL absolue d'une page, slash final compris : langUrl porte déjà le sien quand
+// elle retombe sur une racine de langue.
+const absOf = (p: string) => `${siteUrl}${p}/`;
+
+const canonical = absOf(cur);
 ---
 <!doctype html>
 <html lang={locale}>
@@ -55,7 +90,20 @@ const active = (u: string) => cur === u || cur.startsWith(u + '/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title === siteTitle ? siteTitle : `${title} · ${siteTitle}`}</title>
-    <meta name="description" content="Why — langage, spec, référence et performance." />
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="fr" href={locale === 'fr' ? canonical : absOf(langUrl.fr)} />
+    <link rel="alternate" hreflang="en" href={locale === 'en' ? canonical : absOf(langUrl.en)} />
+    <link rel="alternate" hreflang="x-default" href={locale === 'en' ? canonical : absOf(langUrl.en)} />
+    <meta property="og:title" content={title === siteTitle ? siteTitle : `${title} · ${siteTitle}`} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteTitle} />
+    <meta property="og:locale" content={locale === 'fr' ? 'fr_FR' : 'en_US'} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title === siteTitle ? siteTitle : `${title} · ${siteTitle}`} />
+    <meta name="twitter:description" content={desc} />
     <link rel="icon" type="image/jpeg" href="/mascot-icon.jpg" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212" />
@@ -90,8 +138,8 @@ const active = (u: string) => cur === u || cur.startsWith(u + '/');
             <span class="theme-ico" aria-hidden="true"></span>
           </button>
           <nav class="lang" aria-label="langue">
-            <a href="/fr/" class={locale === 'fr' ? 'on' : ''}>FR</a>
-            <a href={`/${otherLocale}/`} class={locale === otherLocale ? 'on' : ''}>EN</a>
+            <a href={langUrl.fr} class={locale === 'fr' ? 'on' : ''}>FR</a>
+            <a href={langUrl.en} class={locale === 'en' ? 'on' : ''}>EN</a>
           </nav>
         </div>
       </header>
