@@ -7,13 +7,25 @@ description: "Rob Pike's five rules measured against a real compiler: Why keeps 
 
 # Simpler, not shorter
 
-### Pike's five rules, measured on a real language
+*Pike's five rules, measured on a real language.*
 
 *Why "following the Unix rules of the art" does not reduce the code — it moves the complexity. And where it lands.*
 
 ## The wager
 
-Rob Pike, *Notes on Programming in C* (1989): five rules, paraphrased here and quoted verbatim where they carry a verdict. The common thread is the same throughout: restraint. Measure before optimizing. Prefer the simple. Put the effort into the data, not the algorithm. Rules 3 and 4 circulate under a line attributed to Ken Thompson — "When in doubt, use brute force" — an attribution that repeats itself without ever citing a primary source.
+Rob Pike, *Notes on Programming in C* (1989): five rules.
+
+1. You can't tell where a program spends its time.
+2. Measure before optimizing.
+3. Fancy algorithms are slow when n is small.
+4. Fancy algorithms are buggier.
+5. Data dominates.
+
+They are paraphrased here and quoted verbatim where they carry a verdict. The common thread is the same throughout: restraint. Measure before optimizing. Prefer the simple. Put the effort into the data, not the algorithm.
+
+One line often accompanies rules 3 and 4: "When in doubt, use brute force", attributed to Ken Thompson[^brute].
+
+[^brute]: The printed reference exists: Jon Bentley, "Bumper-Sticker Computer Science", *Communications of the ACM* 28 (9), September 1985, p. 896, under the heading *Coding*. Bentley collects reader advice, and gives the attribution "to the best of my knowledge". What no source establishes is the link to Pike: Eric Raymond, in *The Art of Unix Programming*, attaches it to rule 4 alone.
 
 One can recite those five rules. One can also **measure** them against a real codebase. That is what we did on **Why**: a small systems language — C's syntax, Go's declarations, **zero external dependencies**, 37,670 lines of Go at the revision we diagnose, `b570c46^`. Its spec states the bet up front:
 
@@ -39,19 +51,34 @@ Rules 3 and 4 can be checked mechanically: does the compiler use exotic data str
 ```text
 $ grep -oh 'map\[' internal/wc/*.go | wc -l
 519
-$ grep -rinE '\b(skiplist|b-tree|rbtree|trie|priority-queue|union-find|rope|bitset|graph|dag)\b' --include='*.go' .
-./internal/build/build.go:182:// collectImports resolves the import graph rooted at the package in files and
+$ grep -rinE '\b(skiplist|b-tree|rbtree|trie|
+               priority-queue|union-find|rope|bitset|graph|dag)\b' \
+    --include='*.go' .
+./internal/build/build.go:182:// collectImports resolves
+   the import graph rooted at the package in files and
 ```
 
-519 occurrences of `map[` in `internal/wc`, the checker's package, and a single hit on exotic-structure names across the whole Go of the repository — the word *graph*, in a comment. What that function solves is a descent over directories already seen, held by maps and slices. The AST is flat structs and the central dispatch is a thin *visitor* where each case delegates in one line: it is that flatness that carries the last three rules.
+519 occurrences of `map[` in `internal/wc`, the checker's package, and a single hit on exotic-structure names across the whole Go of the repository — the word *graph*, in a comment. Those two commands leave something visible, after two reservations[^grep]: no structure other than the AST, the maps and the slices.
 
-Two reservations about these commands first, so as not to make them say more than they say. The first counts occurrences of the `map[` syntax, not distinct tables. The second searches for **names**: it establishes the absence of names, not the absence of structures — a union-find would be written without that word.
+[^grep]: Two reservations, so as not to make them say more than they say. The first counts occurrences of the `map[` syntax, not distinct tables. The second searches for **names**: it establishes the absence of names, not the absence of structures — a union-find would be written without that word.
 
-Reservations stated, here is what they leave visible: no structure other than the AST, the maps and the slices. That is little, and it fits the list Pike gives — complete "for almost all practical programs", he writes: *array*, *linked list*, *hash table*, *binary tree* ([the note](http://doc.cat-v.org/bell_labs/pikestyle)). Slices and maps are two of them, the AST is a tree in the broad sense, and nothing else appears.
+That is little, and it fits the list Pike gives — complete "for almost all practical programs", he writes: *array*, *linked list*, *hash table*, *binary tree* ([the note](http://doc.cat-v.org/bell_labs/pikestyle)). Slices and maps are two of them, the AST is a tree in the broad sense, and nothing else appears.
 
-What remains is the question those commands cannot see: is there an algorithm at all? There is one, and it names itself rather than hiding behind "no exotic algorithm". Why's interprocedural analysis is a **fixed point**: a call picks up the callee's summary, that summary rises to the caller, and the pass repeats as long as something grows. The spec makes stabilization the criterion, not a number of passes: the loop stops when a pass adds no pair. It bounds the work with a cutoff — sixty-four passes without stabilization refuse compilation, `le résumé des appels ne converge pas en 64 itérations` ("the call summary does not converge in 64 iterations"), and one test holds that diagnostic (`internal/wc/check_test.go:1183`). The cutoff is not a termination proof, and the spec says so: a finite number of pairs bounds the additions, not the number of passes, and the traversal order changes that number. A program that would have converged later is refused. That is rule 4 — a simple cutoff instead of a sophisticated proof. It is a fixed-point loop over calls: nothing here earns the word *fancy*. What makes the thing hard is not the loop. It is the data the loop converges on.
+What that function solves is a descent over directories already seen, held by maps and slices. The AST is flat structs and the central dispatch is a thin *visitor* where each case delegates in one line: it is that flatness that carries the last three rules.
 
-**Rule 2 deserves its verdict apart**, and the verdict covers it only halfway. Its exact words: *"Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest."* Why knows how to measure — the `bench/despatch` bench has a written protocol (8 M calls per sample, five samples after a discarded warm-up, a checksum that must come out identical from one language to another, `noinline` on every measured function so it cannot be devirtualized). But no optimization of Why was ever decided by a measurement: nothing was optimized, so there was nothing to justify. The only performance decision written into the project is a deferral — a second backend waits for "the day the C masks the ceiling" ("le jour où le C masque le plafond" in the French spec). The verdict therefore concerns the tooling, not a choice. A reader looking for a measurement that settled a choice will not find one here.
+What remains is the question those commands cannot see: is there an algorithm at all? There is one, and it names itself rather than hiding behind "no exotic algorithm". Why's interprocedural analysis is a **fixed point**: a call picks up the callee's summary, that summary rises to the caller, and the pass repeats as long as something grows.
+
+The spec makes stabilization the criterion, not a number of passes: the loop stops when a pass adds no pair. It bounds the work with a cutoff — sixty-four passes without stabilization refuse compilation, `le résumé des appels ne converge pas en 64 itérations` ("the call summary does not converge in 64 iterations"), and one test holds that diagnostic (`internal/wc/check_test.go:1183`).
+
+The cutoff is not a termination proof, and the spec says so: a finite number of pairs bounds the additions, not the number of passes, and the traversal order changes that number. A program that would have converged later is refused. That is rule 4 — a simple cutoff instead of a sophisticated proof.
+
+It is a fixed-point loop over calls: nothing here earns the word *fancy*. What makes the thing hard is not the loop. It is the data the loop converges on.
+
+**Rule 2 deserves its verdict apart**, and the verdict covers it only halfway. Its exact words: *"Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest."*
+
+Why knows how to measure — the `bench/despatch` bench has a written protocol (8 M calls per sample, five samples after a discarded warm-up, a checksum that must come out identical from one language to another, `noinline` on every measured function so it cannot be devirtualized).
+
+But no optimization of Why was ever decided by a measurement: nothing was optimized, so there was nothing to justify. The only performance decision written into the project is a deferral — a second backend waits for "the day the C masks the ceiling" ("le jour où le C masque le plafond" in the French spec). The verdict therefore concerns the tooling, not a choice. A reader looking for a measurement that settled a choice will not find one here.
 
 It is the same absence that holds rule 1: *"don't try to second guess and put in a speed hack until you've proven that's where the bottleneck is"*. No *speed hack* was ever written, so nothing had to be proven. This verdict is empty of merit: it is true because there was nothing to do.
 
@@ -70,11 +97,17 @@ Why's interprocedural analysis — where the result's storage comes from, what t
 And one detail: the emitter does not read those fields. The claim is mechanically checkable — the twenty names run through `grep` in the emitter, at `b570c46^`, before the refactor:
 
 ```text
-$ cd internal/emitc && grep -roE '\b(RetEscapes|RetRecv|RetSelf|RetCopy|RetPath|RetParam|RetGuards|RetEmpty|ReturnsFrozen|RetFrozenFrom|Sinks|SinkUses|ChanCloses|ChanUses|ChanRetargets|ChanAlts|ChanOps|WroteRecv|WroteParams|PortKeep)\b' . | wc -l
+$ cd internal/emitc &&
+    grep -roE '\b(RetEscapes|RetRecv|RetSelf|RetCopy|RetPath|RetParam|
+                  RetGuards|RetEmpty|ReturnsFrozen|RetFrozenFrom|Sinks|
+                  SinkUses|ChanCloses|ChanUses|ChanRetargets|ChanAlts|
+                  ChanOps|WroteRecv|WroteParams|PortKeep)\b' . | wc -l
 0
 ```
 
-Those 20 fields do not feed the emitter. That is the only fact the check establishes: it shows where those fields are not read, it does not show where their content goes. One must not squeeze more out of it — and the repository gives the reason: the AST is not frozen between the two passes, the checker writes into it (`s.Body = nil` for a dead body, `inst.Mangle` for a monomorphized instance) and the emitter reads whatever the checker left behind.
+Those 20 fields do not feed the emitter. That is the only fact the check establishes: it shows where those fields are not read, it does not show where their content goes, and one must not squeeze more out of it.
+
+The repository gives the reason: the AST is not frozen between the two passes. The checker writes into it (`s.Body = nil` for a dead body, `inst.Mangle` for a monomorphized instance) and the emitter reads whatever the checker left behind.
 
 Calling them a **safety proof** — what the checker computes in order to *reject* unsafe programs — is our reading, and the comment on the file that gathers them after the refactor carries it: *"the C emitter never reads it"*. But that proof was stacked flat on the function node:
 
@@ -100,11 +133,16 @@ Where do those twenty come from? From the spec, which announces one idea on top 
 Rule 5, in its own words: *"Data dominates. If you've chosen the right data structures and organized things well, the algorithms will almost always be self-evident."* So we reorganize the **data**, not the logic. Zero change in behavior:
 
 ```text
-Life    { Escapes, Recv, Self, Copy, Path, From, Guards, Empty, Frozen, FrozenFrom }  // where the storage comes from / may go
-Stores  { Sinks, SinkUses }                                                             // what the callee keeps
-Chan    { Closes, Uses, Retargets, Alts, Ops }                                          // channel lifecycle
-Writes  { Recv, Params }                                                                // the body writes recv / param
-Port    { Keep }                                                                        // a channel endpoint may outlive the call
+Life   { Escapes, Recv, Self, Copy, Path, From, Guards, Empty, Frozen, FrozenFrom }
+        // where the storage comes from / may go
+Stores { Sinks, SinkUses }
+        // what the callee keeps
+Chan   { Closes, Uses, Retargets, Alts, Ops }
+        // channel lifecycle
+Writes { Recv, Params }
+        // the body writes recv / param
+Port   { Keep }
+        // a channel endpoint may outlive the call
 ```
 
 20 fields + 8 types → **5 named concepts**. Same code, but readable. And above all: we put ourselves in a position to *delete* code, not to add it.
@@ -125,9 +163,9 @@ Every row of the table is measured over the same pair of revisions, `b570c46^` t
 | `check.go` | 8,687 | 8,735 |
 | the repo, in Go | 37,670 | 37,832 |
 
-The commit is **+422 / -260**, or **+162** net — exactly what the repository gained between those two revisions. The account closes.
+The commit is **+422 / -260**, or **+162** net — exactly what the repository gained between those two revisions. The account closes.[^gap]
 
-The repository counts 37,945 lines of Go today, not 37,832. The 113-line difference comes from four later commits touching `internal/defi`, `internal/play` and the tests of `internal/build`: +41, +16, +56, 0. The refactor has nothing to do with it, and this table does not include them.
+[^gap]: The repository counts 37,945 lines of Go today, not 37,832. The 113-line difference comes from four later commits touching `internal/defi`, `internal/play` and the tests of `internal/build`: +41, +16, +56, 0. The refactor has nothing to do with it, and this table does not include them.
 
 The 14 remaining fields break down into 10 declaration fields — what the programmer writes — and 4 plumbing fields (`Done`, `Template`, `Mangle`, `Pkg`), for monomorphization and the package prefix.
 
@@ -144,6 +182,8 @@ The lesson is rule 5, a second time. We reorganized the data. The data took a na
 
 ## The moral
 
-Pike's rules are not a checklist to tick — and Pike says so himself. Of Kernighan and Plauger's *The Elements of Programming Style*, "an important and rightly influential book", he keeps only this: its concise rules may be taken "as a cookbook approach to good style instead of the succinct expression of a philosophy they were meant to be". He presents his own as short essays that, he writes, "encourage a philosophy of clarity in programming rather than giving hard rules" ([the note](http://doc.cat-v.org/bell_labs/pikestyle)). They are a **magnifying glass**: they show *where the effort went*. The question is not "did I follow the rules?" but "is the complexity in the **data** (good) or in the **algorithm** (bad)?"
+Pike's rules are not a checklist to tick — and Pike says so himself. Of Kernighan and Plauger's *The Elements of Programming Style*, "an important and rightly influential book", he keeps only this: its concise rules may be taken "as a cookbook approach to good style instead of the succinct expression of a philosophy they were meant to be". He presents his own as short essays that, he writes, "encourage a philosophy of clarity in programming rather than giving hard rules" ([the note](http://doc.cat-v.org/bell_labs/pikestyle)). They are a **magnifying glass**: they show *where the effort went*.
+
+The question is not "did I follow the rules?" but "is the complexity in the **data** (good) or in the **algorithm** (bad)?"
 
 In Why, it is in the data. That is the right place. The name came: `Life`, `Stores`, `Channels`, `Writes`, `Port`. **Simpler to read, not shorter**: the file grew by 48 lines and carries 14 fields instead of 34. The magnifying glass did its job — it said where to look, not how many lines would be left.
