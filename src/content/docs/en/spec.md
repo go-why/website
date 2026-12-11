@@ -574,7 +574,7 @@ The methods (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) record orders the
 `rect(x, y, w, h)`, `text(x, y, texte)`, `frame(x, y, w, h)`, `hit(x, y, w, h)`, `chrome(n)`, `card(x, y)`.
 The orders are replayed in the order of the call.
 
-An error is a host fault: `slot absent` (absent slot), `objet absent` (absent object), `méthode absente` (absent method), `mauvais nombre d'arguments` (wrong number of arguments), `élément absent` (absent element), `hors liste` (out of list), `division par zéro` (division by zero), `appel plus profond que 48` (call deeper than 48), `if attend un booléen` (if expects a boolean), `genres différents` (different kinds), `cible d'écriture` (write target). The program does not catch it.
+An error is a host fault: `slot absent`, `object absent`, `method absent`, `wrong number of arguments`, `element absent`, `out of list`, `division by zero`, `call deeper than 48`, `if expects a boolean`, `different kinds`, `write target`. The program does not catch it.
 
 `image.oo` reuses the grammar of the statements, one line per living slot.
 It is not a second language. It is the written copy, if the host saves.
