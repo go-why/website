@@ -38,7 +38,7 @@ C'est le terrain idéal : un projet qui *prétend* suivre ces règles. Vérifio
 | Règle | Verdict |
 |---|---|
 | 1. On ne sait pas où le programme passe son temps | rien à prouver |
-| 2. Mesurer avant d'optimiser | l'outillage, pas la décision |
+| 2. Mesurer avant d'optimiser | tenu — et la mesure a servi |
 | 3. Les algorithmes fancy sont lents quand n est petit | tenu |
 | 4. Les algorithmes fancy sont plus bugués | tenu |
 | 5. Les données dominent | tenu — et payant |
@@ -73,13 +73,19 @@ La coupure n'est pas une preuve de terminaison, et la spec le dit : un nombre f
 
 C'est une boucle de point fixe sur les appels : rien qui mérite le mot *fancy*. Ce qui rend la chose difficile, ce n'est pas la boucle. Ce sont les données sur lesquelles elle converge.
 
-**La règle 2 mérite son verdict à part**, et il ne la couvre qu'à moitié. Sa phrase exacte : *« Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest. »*
+**La règle 2 mérite son verdict à part** : sa phrase a deux moitiés, et c'est la seconde qui porte. Sa phrase exacte : *« Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest. »*
 
-Why sait mesurer — le banc `bench/despatch` a un protocole écrit (8 M d'appels par échantillon, cinq échantillons après un échauffement jeté, une somme de contrôle qui doit tomber identique d'un langage à l'autre, `noinline` sur toute fonction mesurée pour ne pas se faire dévirtualiser).
+Why sait mesurer — le banc `bench/despatch` compile le même appel de fonction dans cinq langages : huit millions d'appels par échantillon, une somme de contrôle qui doit tomber identique d'un langage à l'autre, `noinline` sur toute fonction mesurée pour ne pas se faire dévirtualiser, et un critère d'arrêt qui ne rend que la médiane d'une fenêtre stabilisée[^banc]. La première fois qu'on l'a tourné à fond, il a rendu trois choses.
 
-Mais aucune optimisation de Why n'a été décidée par une mesure : on n'a rien optimisé, donc il n'y avait rien à justifier. La seule décision de performance inscrite dans le projet est un renvoi — un second backend attend « le jour où le C masque le plafond ». Le verdict porte donc sur l'outillage, pas sur un choix. Un lecteur qui chercherait une mesure ayant tranché un choix ne le trouvera pas ici.
+La première est un défaut du banc. La rangée `direct` — un appel direct, quatre multiplications — donnait Why à 1 % du C, et le chiffre était exact : les deux colonnes exécutaient le même C écrit à la main, le wrapper Why recopiant l'arithmétique au lieu d'appeler le code émis. Sur cette rangée, rien de Why n'était mesuré.
 
-C'est la même absence qui tient la règle 1 : *« don't try to second guess and put in a speed hack until you've proven that's where the bottleneck is »*. Aucun *speed hack* n'a été posé, donc rien n'a eu à être prouvé. Ce verdict est vide de mérite : il est vrai parce qu'il n'y a rien eu à faire.
+La deuxième est la résolution. Rendues aux mêmes instructions au désassemblage, les deux colonnes ont été mesurées quatre fois : 0,96, 1,00, 1,02, 1,01. **L'écart maximal est de 4 %.** C'est le plancher au-dessous duquel un chiffre n'est pas une mesure. Il défait la phrase la plus confortable du projet — « Why est à deux pour cent du C » — et il oblige à ne citer que des rapports pris dans une même course.
+
+La troisième est le verdict de la règle. Sur cinq rangées sur six, le code émis par Why tombe dans le bruit du C écrit à la main ; la sixième, `iface`, en sort de 0,21 ns et sa cause n'est pas établie. Ce qui a été testé est la condition que Pike attache à l'optimisation : *« unless one part of the code overwhelms the rest »*. Aucune partie du code n'accable le reste. Le report du second backend, qui attend « le jour où le C masque le plafond », n'est pas une abstention — c'est la conclusion d'une mesure, et cette mesure a d'abord corrigé l'instrument qui la prenait.
+
+[^banc]: Le banc était là à `b570c46^`, avec un compte fixe de cinq échantillons après un échauffement jeté. Le critère d'arrêt adaptatif, la rangée `direct` corrigée et les chiffres cités viennent de la révision courante.
+
+C'est la même retenue qui tient la règle 1 : *« don't try to second guess and put in a speed hack until you've proven that's where the bottleneck is »*. Aucun *speed hack* n'a été posé, donc rien n'a eu à être prouvé. Le banc sait localiser un coût — il nomme le `malloc` par appel de Go, le `Box` de Rust, la copie des 512 octets — mais il n'a pas été pointé sur le profil du compilateur lui-même. Sur le dispatch la question est tranchée ; sur le reste elle est ouverte, et l'outil qui la trancherait existe déjà.
 
 ## Le résultat contre-intuitif
 

@@ -39,7 +39,7 @@ This is ideal terrain: a project that *claims* to follow these rules. Let's chec
 | Rule | Verdict |
 |---|---|
 | 1. You can't tell where a program spends its time | nothing to prove |
-| 2. Measure before optimizing | the tooling, not the decision |
+| 2. Measure before optimizing | held — and the measurement earned it |
 | 3. Fancy algorithms are slow when n is small | held |
 | 4. Fancy algorithms are buggier | held |
 | 5. Data dominates | held — and paying |
@@ -74,13 +74,19 @@ The cutoff is not a termination proof, and the spec says so: a finite number of 
 
 It is a fixed-point loop over calls: nothing here earns the word *fancy*. What makes the thing hard is not the loop. It is the data the loop converges on.
 
-**Rule 2 deserves its verdict apart**, and the verdict covers it only halfway. Its exact words: *"Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest."*
+**Rule 2 deserves its verdict apart**: its sentence has two halves, and the second is the one that carries. Its exact words: *"Measure. Don't tune for speed until you've measured, and even then don't unless one part of the code overwhelms the rest."*
 
-Why knows how to measure — the `bench/despatch` bench has a written protocol (8 M calls per sample, five samples after a discarded warm-up, a checksum that must come out identical from one language to another, `noinline` on every measured function so it cannot be devirtualized).
+Why knows how to measure — the `bench/despatch` bench compiles the same function call in five languages: eight million calls per sample, a checksum that must come out identical from one language to another, `noinline` on every measured function so it cannot be devirtualized, and a stopping rule that reports only the median of a settled window[^banc]. The first time it was run all the way through, it returned three things.
 
-But no optimization of Why was ever decided by a measurement: nothing was optimized, so there was nothing to justify. The only performance decision written into the project is a deferral — a second backend waits for "the day the C masks the ceiling" ("le jour où le C masque le plafond" in the French spec). The verdict therefore concerns the tooling, not a choice. A reader looking for a measurement that settled a choice will not find one here.
+The first is a defect in the bench. The `direct` row — a direct call, four multiplications — put Why at 1 % of C, and the number was exact: both columns were running the same hand-written C, the Why wrapper recopying the arithmetic instead of calling the emitted code. On that row, nothing of Why was measured.
 
-It is the same absence that holds rule 1: *"don't try to second guess and put in a speed hack until you've proven that's where the bottleneck is"*. No *speed hack* was ever written, so nothing had to be proven. This verdict is empty of merit: it is true because there was nothing to do.
+The second is the resolution. Given the same instructions at the disassembly, the two columns were measured four times: 0.96, 1.00, 1.02, 1.01. **The largest gap is 4 %.** That is the floor below which a number is not a measurement. It undoes the project's most comfortable sentence — "Why is within two percent of C" — and it forces every figure to be a ratio taken inside a single run.
+
+The third is the verdict on the rule. On five rows out of six, the code Why emits falls inside the noise of hand-written C; the sixth, `iface`, sits 0.21 ns outside it, and its cause is not established. What was tested is the condition Pike attaches to optimizing: *"unless one part of the code overwhelms the rest"*. No part of the code overwhelms the rest. The deferral of the second backend, which waits for "the day the C masks the ceiling", is therefore not an abstention — it is the conclusion of a measurement, and that measurement first corrected the instrument that took it.
+
+[^banc]: The bench was there at `b570c46^`, with a fixed count of five samples after a discarded warm-up. The adaptive stopping rule, the corrected `direct` row and the figures cited here come from the current revision.
+
+The same restraint holds rule 1: *"don't try to second guess and put in a speed hack until you've proven that's where the bottleneck is"*. No *speed hack* was ever written, so nothing had to be proven. The bench does know how to localize a cost — it names Go's per-call `malloc`, Rust's `Box`, the copy of the 512 bytes — but it has not been pointed at the compiler's own profile. On dispatch the question is settled; on the rest it is open, and the tool that would settle it already exists.
 
 ## The counter-intuitive result
 
