@@ -81,7 +81,7 @@ A benchmark that renders a number 1,431 times lower than its other mode does not
 
 The load generator is in Go. Go turns on `TCP_NODELAY` by default on its sockets: `TCP_NODELAY` switches off Nagle's algorithm, which holds small writes pending the acknowledgment of the peer. The generator therefore sends the four commands of a burst in **four separate `write`s**, and the four leave in four segments.
 
-The server, for its part, did not have the option. Nagle was active on it: the server reads the commands in pieces, and each read → write turn puts a small segment in flight. The next segment is held by Nagle **until the delayed acknowledgment of the client** — on the order of tens of milliseconds per burst. A burst that should leave at a stroke therefore stretches over acknowledgment waits: pipelining collapses, and what the bench was measuring was no longer the throughput of the server but the latency of an acknowledgment.
+The server, for its part, did not have the option. Nagle was active on it: the server reads the commands in pieces, and each read → write turn puts a small segment in flight. The next segment is held by Nagle **pending the acknowledgment**, often delayed on the order of 40 ms on Linux. A burst that should leave at a stroke therefore stretches over acknowledgment waits: pipelining collapses, and what the bench was measuring was no longer the throughput of the server but the latency of an acknowledgment.
 
 ### The prediction, and its confirmation
 
@@ -99,7 +99,7 @@ To isolate the lever, three variants, `n=2000`, pipelining:
 | Why + `TCP_NODELAY` server side | 224,923 | 700,077 |
 | Why + client in a single write | 128,121 | 762,114 |
 
-Setting the option server side is enough to make the stall fall. Writing it in a single block client side is enough too — the four commands leave in one segment, there is no small write left to hold. The two routes touch the same mechanism from opposite ends.
+Setting the option server side is enough to make the stall fall. Writing it in a single block client side is enough too — the four commands leave in one segment, there is no small write left to hold. The two routes touch the same mechanism from opposite ends. The "as is" figures in the isolation table (`n=2000`) stay in the order of magnitude of the stall seen in the full bench; the exact gap depends on the number of iterations and the timing of the ACKs.
 
 ### What Redis's source says
 
@@ -124,7 +124,7 @@ The same code, on Darwin arm64, loopback, Redis 8.12.1: the stall does not appea
 The bench is honest about its bounds, and they must be repeated here because they are the most interesting ones:
 
 - **Not a capacity measure.** The Why store is bounded at 100 keys per connection, not shared. Redis stores without that bound. What `bench/kv` measures is a **protocol throughput**, not a storage capacity. The fixed key (`foo`) exercised the same way on both sides keeps the store out of the comparison; it does not make the store a subject.
-- **Not a network measure.** Everything is on loopback. What is measured is the protocol → kernel → generator chain, not the network.
+- **Not a network measure.** Everything is on loopback. What is measured is the cost of the protocol → kernel → generator path, not the network nor storage capacity: the generator is part of the number.
 - **Not portable to the number.** It is one machine, one container, one version. The number does not travel; the reproducible path does.
 
 These three bounds do not weaken the result, they qualify it. A protocol-throughput benchmark that says it measures protocol throughput is worth what its protocol is worth. A capacity benchmark that claims to measure capacity with a 100-key store is worth nothing.

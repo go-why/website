@@ -79,7 +79,7 @@ Un benchmark qui rend un nombre 1 431 fois plus bas que son autre mode ne mesure
 
 Le générateur de charge est en Go. Go allume `TCP_NODELAY` par défaut sur ses sockets : `TCP_NODELAY` éteint l'algorithme de Nagle, qui retenir les petites écritures en attente de l'acquittement du pair. Le générateur envoie donc les quatre commandes d'une salve par **quatre `write` séparés**, et les quatre partent en quatre segments.
 
-Le serveur, lui, n'avait pas l'option. Nagle y était actif : le serveur lit les commandes en morceaux, et chaque tour lecture → écriture met un petit segment en vol. Le segment suivant est retenu par Nagle **jusqu'à l'acquittement différé du client** — de l'ordre de la quarantaine de millisecondes par salve. Une salve qui devrait partir d'un trait s'étale donc sur des attentes d'acquittement : le pipelining s'effondre, et ce que le banc mesurait n'était plus le débit du serveur mais la latence d'un acquittement.
+Le serveur, lui, n'avait pas l'option. Nagle y était actif : le serveur lit les commandes en morceaux, et chaque tour lecture → écriture met un petit segment en vol. Le segment suivant est retenu par Nagle **en attendant l'acquittement**, souvent retardé de l'ordre de 40 ms sur Linux. Une salve qui devrait partir d'un trait s'étale donc sur des attentes d'acquittement : le pipelining s'effondre, et ce que le banc mesurait n'était plus le débit du serveur mais la latence d'un acquittement.
 
 ### La prédiction, et sa confirmation
 
@@ -97,7 +97,7 @@ Pour isoler le levier, trois variantes, `n=2000`, pipelining :
 | Why + `TCP_NODELAY` côté serveur | 224 923 | 700 077 |
 | Why + client en une seule écriture | 128 121 | 762 114 |
 
-Poser l'option côté serveur suffit à faire tomber le stall. L'écrire en un seul bloc côté client suffit aussi — les quatre commandes partent dans un segment, il n'y a plus de petite écriture à retenir. Les deux routes touchent le même mécanisme par des bouts opposés.
+Poser l'option côté serveur suffit à faire tomber le stall. L'écrire en un seul bloc côté client suffit aussi — les quatre commandes partent dans un segment, il n'y a plus de petite écriture à retenir. Les deux routes touchent le même mécanisme par des bouts opposés. Les chiffres « tel quel » du tableau d'isolation (`n=2000`) restent dans l'ordre de grandeur du stall observé en banc complet ; l'écart exact dépend du nombre d'itérations et du timing des ACK.
 
 ### Ce que dit le source de Redis
 
@@ -122,7 +122,7 @@ Le même code, sur Darwin arm64, loopback, Redis 8.12.1 : le stall n'y apparaît
 Le banc est honnête sur ses bornes, et il faut les reprendre ici parce qu'elles sont les plus intéressantes :
 
 - **Pas une mesure de capacité.** Le store Why est borné à 100 clés par connexion, pas partagé. Redis stocke sans cette borne. Ce que `bench/kv` mesure est un **débit de protocole**, pas une capacité de stockage. La clé fixe (`foo`) exercé de la même façon des deux côtés écarte le store de la comparaison ; elle ne fait pas du store un sujet.
-- **Pas une mesure réseau.** Tout est en loopback. Ce qui est mesuré, c'est la chaîne protocole → noyau → générateur, pas le réseau.
+- **Pas une mesure réseau.** Tout est en loopback. Ce qui est mesuré est le coût du chemin protocole → noyau → générateur, pas le réseau ni la capacité de stockage : le générateur fait partie du nombre.
 - **Pas portable au chiffre.** C'est une machine, un conteneur, une version. Le chiffre ne voyage pas ; le chemin reproductible, si.
 
 Ces trois bornes ne fragilisent pas le résultat, elles le qualifient. Un benchmark de débit de protocole qui dit qu'il mesure le débit de protocole vaut ce que vaut son protocole. Un benchmark de capacité qui prétend mesurer la capacité avec un store à 100 clés ne vaut rien.
