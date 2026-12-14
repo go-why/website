@@ -13,9 +13,9 @@ description: "A clone of the Redis protocol in Why, face to face with Redis 7.0.
 
 ## The number that changed everything
 
-Before the fix, the Why server in pipelining rendered **95 req/s** on one connection. Its own request/response mode rendered 37,875. A factor of 1,431 between two modes of the same server, on the same machine, with the same load generator.
+Before the fix, the Why server in pipelining delivered **95 req/s** on one connection. Its own request/response mode delivered 37,875. A factor of 1,431 between two modes of the same server, on the same machine, with the same load generator.
 
-After the fix — one line of TCP option set at both ends — pipelining renders **135,940 req/s** on one connection, and **723,420 req/s** on sixteen. Redis 7.0.15, measured under the same conditions, renders 117,198 and 535,431.
+After the fix — a single TCP option enabled at both ends — pipelining delivers **135,940 req/s** on one connection, and **723,420 req/s** on sixteen. Redis 7.0.15, measured under the same conditions, delivers 117,198 and 535,431.
 
 In between there was no server bug, no protocol flaw, no runtime bottleneck. There was Nagle, delayed acknowledgment, and a benchmark that believed it was measuring throughput when it was measuring a wait. This article tells of the server, the measure, the trap, and what the trap taught.
 
@@ -107,7 +107,7 @@ The comparison with Redis requires reading its source, because the temptation is
 
 Redis coalesces its responses as well, in a single `writev` on `struct iovec iov[IOV_MAX]` (`_writevToClient`). Its loop is moreover ours: `readQueryFromClient` does a `connRead`, `processInputBuffer` loops over all the commands already in the buffer, then one write.
 
-Redis escapes us by NODELAY, not by `writev`. And the measure says so: coalescing our responses in one buffer per burst — a single `WriteAll` instead of four — changes nothing measurable: −2.2% on one connection, −0.5% on eight, −0.2% on sixteen in the same container. The number of read → write turns is fixed by the way the commands arrive, not by the grouping of the responses.
+Redis gets ahead of us by NODELAY, not by `writev`. And the measure says so: coalescing our responses in one buffer per burst — a single `WriteAll` instead of four — changes nothing measurable: −2.2% on one connection, −0.5% on eight, −0.2% on sixteen in the same container. The number of read → write turns is fixed by the way the commands arrive, not by the grouping of the responses.
 
 ### The keepalive test: both sides
 
@@ -117,7 +117,7 @@ The detail worth the article: the option set on the accept side alone leaves **4
 
 ### The Mac/Linux asymmetry, and its honesty
 
-The same code, on Darwin arm64, loopback, Redis 8.12.1: the stall does not appear there. Pipelining was already rendering 124,540 req/s on one connection before the fix — not 95. Why Mac escapes Nagle where Linux catches it at the foot **is not established**. The repository says so instead of plugging it: an asymmetry measured on one side and not on the other, without a claimed cause, remains a measured asymmetry.
+The same code, on Darwin arm64, loopback, Redis 8.12.1: the stall does not appear there. Pipelining was already delivering 124,540 req/s on one connection before the fix — not 95. Why Mac escapes Nagle where Linux is hit by it **is not established**. The repository says so instead of plugging it: an asymmetry measured on one side and not on the other, without a claimed cause, remains a measured asymmetry.
 
 ## What this is not
 
@@ -135,7 +135,7 @@ These three bounds do not weaken the result, they qualify it. A protocol-through
 
 **The lever was in the path, not in the server.** Neither the RESP protocol, nor the structure of the server, nor the runtime, nor the arenas: the number of writes in flight. One TCP option. The temptation, facing a throughput gap, is to look for the cause in the architecture. The cause was one floor above.
 
-**Reading the peer's source avoids lending it an architecture.** Redis does not escape by `writev`, not by its loop — its loop is ours. It escapes by NODELAY, turned on unconditionally at the creation of each client. Without reading `networking.c`, one would have written "Redis coalesces better"; with it, one writes "Redis turns on the option we did not have", and the measure confirms it.
+**Reading the peer's source avoids attributing an architecture to it.** Redis does not get ahead by `writev`, not by its loop — its loop is ours. It gets ahead by NODELAY, turned on unconditionally at the creation of each client. Without reading `networking.c`, one would have written "Redis coalesces better"; with it, one writes "Redis turns on the option we did not have", and the measure confirms it.
 
 **A gap measured on one side and not on the other is a fact, not an anomaly to plug.** The Mac does not have the stall, and the why is not established. The repository renders it as it is. It is more durable than a provisional explanation disguised as a cause.
 

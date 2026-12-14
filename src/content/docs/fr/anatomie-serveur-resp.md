@@ -77,7 +77,7 @@ Un benchmark qui rend un nombre 1 431 fois plus bas que son autre mode ne mesure
 
 ### Le mécanisme
 
-Le générateur de charge est en Go. Go allume `TCP_NODELAY` par défaut sur ses sockets : `TCP_NODELAY` éteint l'algorithme de Nagle, qui retenir les petites écritures en attente de l'acquittement du pair. Le générateur envoie donc les quatre commandes d'une salve par **quatre `write` séparés**, et les quatre partent en quatre segments.
+Le générateur de charge est en Go. Go allume `TCP_NODELAY` par défaut sur ses sockets : `TCP_NODELAY` éteint l'algorithme de Nagle, qui retient les petites écritures en attente de l'acquittement du pair. Le générateur envoie donc les quatre commandes d'une salve par **quatre `write` séparés**, et les quatre partent en quatre segments.
 
 Le serveur, lui, n'avait pas l'option. Nagle y était actif : le serveur lit les commandes en morceaux, et chaque tour lecture → écriture met un petit segment en vol. Le segment suivant est retenu par Nagle **en attendant l'acquittement**, souvent retardé de l'ordre de 40 ms sur Linux. Une salve qui devrait partir d'un trait s'étale donc sur des attentes d'acquittement : le pipelining s'effondre, et ce que le banc mesurait n'était plus le débit du serveur mais la latence d'un acquittement.
 
@@ -103,9 +103,9 @@ Poser l'option côté serveur suffit à faire tomber le stall. L'écrire en un s
 
 La comparaison avec Redis impose de lire son source, parce que la tentation est forte d'expliquer l'écart par l'architecture. Redis 7.0.15, `src/networking.c` : `createClient()` appelle `connEnableTcpNoDelay(conn)` **inconditionnellement**, à la création de chaque client. Il n'y a plus de directive `tcp-nodelay` dans `config get "*"` — elle a disparu ; seule subsiste `repl-disable-tcp-nodelay`, qui *désactive* NODELAY sur le lien de réplication après SYNC.
 
-Redis coalesce en plus ses réponses, en un seul `writev` sur `struct iovec iov[IOV_MAX]` (`_writevToClient`). Sa boucle est par ailleurs la nôtre : `readQueryFromClient` fait une `connRead`, `processInputBuffer` boucle sur toutes les commandes déjà en tampon, puis une écriture.
+Redis regroupe en plus ses réponses, en un seul `writev` sur `struct iovec iov[IOV_MAX]` (`_writevToClient`). Sa boucle est par ailleurs la nôtre : `readQueryFromClient` fait une `connRead`, `processInputBuffer` boucle sur toutes les commandes déjà en tampon, puis une écriture.
 
-Redis nous échappe donc par NODELAY, pas par `writev`. Et la mesure le dit : coalescer nos réponses dans un tampon par salve — un seul `WriteAll` au lieu de quatre — ne change rien de mesurable : −2,2 % à une connexion, −0,5 % à huit, −0,2 % à seize dans le même conteneur. Le nombre de tours lecture → écriture est fixé par la façon dont les commandes arrivent, pas par le groupement des réponses.
+Redis nous échappe donc par NODELAY, pas par `writev`. Et la mesure le dit : regrouper nos réponses dans un tampon par salve — un seul `WriteAll` au lieu de quatre — ne change rien de mesurable : −2,2 % à une connexion, −0,5 % à huit, −0,2 % à seize dans le même conteneur. Le nombre de tours lecture → écriture est fixé par la façon dont les commandes arrivent, pas par le groupement des réponses.
 
 ### L'épreuve keepalive : les deux côtés
 
@@ -121,7 +121,7 @@ Le même code, sur Darwin arm64, loopback, Redis 8.12.1 : le stall n'y apparaît
 
 Le banc est honnête sur ses bornes, et il faut les reprendre ici parce qu'elles sont les plus intéressantes :
 
-- **Pas une mesure de capacité.** Le store Why est borné à 100 clés par connexion, pas partagé. Redis stocke sans cette borne. Ce que `bench/kv` mesure est un **débit de protocole**, pas une capacité de stockage. La clé fixe (`foo`) exercé de la même façon des deux côtés écarte le store de la comparaison ; elle ne fait pas du store un sujet.
+- **Pas une mesure de capacité.** Le store Why est borné à 100 clés par connexion, pas partagé. Redis stocke sans cette borne. Ce que `bench/kv` mesure est un **débit de protocole**, pas une capacité de stockage. La clé fixe (`foo`) exercée de la même façon des deux côtés écarte le store de la comparaison ; elle ne fait pas du store un sujet.
 - **Pas une mesure réseau.** Tout est en loopback. Ce qui est mesuré est le coût du chemin protocole → noyau → générateur, pas le réseau ni la capacité de stockage : le générateur fait partie du nombre.
 - **Pas portable au chiffre.** C'est une machine, un conteneur, une version. Le chiffre ne voyage pas ; le chemin reproductible, si.
 
@@ -133,11 +133,11 @@ Ces trois bornes ne fragilisent pas le résultat, elles le qualifient. Un benchm
 
 **Le levier était dans le chemin, pas dans le serveur.** Ni le protocole RESP, ni la structure du serveur, ni le runtime, ni les arènes : le nombre d'écritures en vol. Une option TCP. La tentation, face à un écart de débit, est de chercher la cause dans l'architecture. La cause était à un étage au-dessus.
 
-**Lire le source du pair évite de lui prêter une architecture.** Redis n'échappe pas par `writev`, pas par sa boucle — sa boucle est la nôtre. Il échappe par NODELAY, allumé inconditionnellement à la création de chaque client. Sans lire `networking.c`, on aurait écrit « Redis coalesce mieux » ; avec, on écrit « Redis allume l'option que nous n'avions pas », et la mesure le confirme.
+**Lire le source du pair évite de lui prêter une architecture.** Redis n'échappe pas par `writev`, pas par sa boucle — sa boucle est la nôtre. Il échappe par NODELAY, allumé inconditionnellement à la création de chaque client. Sans lire `networking.c`, on aurait écrit « Redis regroupe mieux » ; avec, on écrit « Redis allume l'option que nous n'avions pas », et la mesure le confirme.
 
-**Une écart mesuré d'un côté et pas de l'autre est un fait, pas une anomalie à boucher.** Le Mac n'a pas le stall, et le pourquoi n'est pas établi. Le dépôt le rend tel quel. C'est plus durable qu'une explication provisoire déguisée en cause.
+**Un écart mesuré d'un côté et pas de l'autre est un fait, pas une anomalie à boucher.** Le Mac n'a pas le stall, et le pourquoi n'est pas établi. Le dépôt le rend tel quel. C'est plus durable qu'une explication provisoire déguisée en cause.
 
-**Les deux côtés de la table comptent.** L'option posée côté accept seul laisse 43 ms sur 82. Nagle retenir les deux directions ; il faut l'éteindre dans les deux.
+**Les deux côtés de la table comptent.** L'option posée côté accept seul laisse 43 ms sur 82. Nagle retient les deux directions ; il faut l'éteindre dans les deux.
 
 ## Reprendre
 
