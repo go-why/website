@@ -6,6 +6,8 @@ Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
          <dépôt>/ref/NN-slug.md     -> src/content/docs/fr/ref-NN-slug.md
          <dépôt>/paper/essai-fr.md  -> src/content/docs/fr/essai.md
          <dépôt>/paper/essai.md     -> src/content/docs/en/essai.md
+         <dépôt>/blog/billet-fr.md  -> src/content/docs/fr/billet.md
+         <dépôt>/blog/billet-en.md  -> src/content/docs/en/billet.md
          <dépôt>/CHANGELOG.md       -> src/content/docs/fr/changelog.md
 
 Le corps est le fichier du dépôt, tel quel. Le frontmatter est ajouté ici :
@@ -65,6 +67,21 @@ ESSAYS = (
            "the central file still grew.", True),
 )
 
+# Les billets : écrits dans blog/ du dépôt, en deux langues, même slug des
+# deux côtés — la bascule de langue les trouve. Le nom de page ne porte pas
+# la date du fichier : le préfixe « 20- » de « 2025-12-… » heurterait le
+# regex des chapitres de référence.
+BLOG = (
+    Source("fr", "anatomie-serveur-resp.md", "", 54,
+           ROOT / "blog" / "2025-12-anatomie-serveur-resp-why.md",
+           "Un clone du protocole Redis en Why, face à Redis 7.0.15, et un piège TCP — "
+           "Nagle — qui n'avait rien à voir avec le langage.", True),
+    Source("en", "anatomie-serveur-resp.md", "", 54,
+           ROOT / "blog" / "2025-12-anatomie-serveur-resp-why-en.md",
+           "A clone of the Redis protocol in Why, face to face with Redis 7.0.15, and a "
+           "TCP trap — Nagle — that had nothing to do with the language.", True),
+)
+
 # Les chapitres de référence portent 100 + le numéro de la section de why.md.
 # Leur numéro seul (1…11) partageait l'échelle des pages d'index : « Produit »
 # valait 10 comme la Spécification. Les deux échelles se croisaient sans que
@@ -112,7 +129,7 @@ def titled(src: Source) -> Source:
 def sources() -> list:
     if not (ROOT / "why.md").is_file():
         raise SystemExit(f"✗ dépôt Why introuvable : {ROOT}\n  attendu à côté de {HERE}")
-    out = [titled(s) for s in INDEX + ESSAYS + JOURNAL]
+    out = [titled(s) for s in INDEX + ESSAYS + BLOG + JOURNAL]
     for path in sorted((ROOT / "ref").glob("[0-9][0-9]-*.md")):
         h1 = H1.search(path.read_text(encoding="utf-8"))
         if not h1:

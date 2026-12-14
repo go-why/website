@@ -459,6 +459,12 @@ Un programme peut garder une arène et un seul fil. Le langage ne l'exige pas. L
 
 Le paquet `serveur` accepte et démarre un fil par connexion. `ServeConn(ecoute, app, n)` sert exactement n connexions et rend quand les n fils sont finis. Le paquet `client` envoie des octets et lit la réponse dans un tampon. L'épreuve lance deux clients vers un serveur sur `127.0.0.1` ; la somme des deux états est 42.
 
+Le pool de fils est borné : un `chan[Fd]` de N places, N travailleurs qui tirent les connexions du canal et les servent, l'acceptation qui y envoie. Le `send` bloque quand le canal est plein : l'acceptation ralentit au lieu de filer des fils. Une connexion sert plusieurs requêtes jusqu'à la fermeture du pair ; un premier `Read` de zéro octet est le pair qui ferme, la connexion meurt. Le parseur HTTP est en Why : en-têtes jusqu'au CRLFCRLF, corps par `Content-Length` ou chunked, sans extensions ni trailers. Pas de pipelining : la lecture est recadrée à chaque requête, il n'y a pas de tampon de report. L'épreuve `keepalive` ouvre une connexion, envoie deux requêtes sur le même `Fd`, et la somme des deux états est 42.
+
+Le paquet `redis` sert le protocole RESP sur une connexion : `PING`, `SET`, `GET`, `DEL`. Le store est par connexion, un tableau borné, et porte la mémoire entre les commandes : `SET` puis `GET` sur la même connexion se répondent. Le client envoie une commande à la fois, attend la réponse avant la suivante. L'épreuve écoute sur zéro, envoie `PING`, `SET foo bar`, `GET foo`, `DEL foo` sur une même connexion, et le code de sortie est 42.
+
+`Listen(port)` écoute sur `127.0.0.1`. Le port zéro laisse le noyau choisir, et `Port(f)` rend le port atteint. Un port figé se dispute : deux programmes qui écoutent sur le même numéro, ou le restant d'un run interrompu, font échouer l'autre avec un refus sans cause visible. Le port zéro lève cela. L'épreuve écoute sur zéro et se branche sur le port rendu.
+
 `Open(chemin)` ouvre un fichier du disque. `(Fd) Read` écrit dans le tampon de l'appelant et rend le nombre d'octets. Zéro est la fin, pas une erreur. Un compte plus court que le tampon est normal : l'épreuve relance `Read`. `Close` ferme le descripteur et rend une `error`. L'épreuve ouvre le fichier `data` de son répertoire, lit jusqu'à la fin, et le code de sortie est la somme des octets.
 
 `Lire(a, chemin)` rend tout le fichier dans l'arène de l'appelant. `Ecrire(chemin, buf)` remplace le fichier. L'épreuve écrit l'octet 42, le relit, et le code de sortie est cette somme.
@@ -579,6 +585,7 @@ Les méthodes (`rect`, `text`, `frame`, `hit`, `chrome`, `card`) enregistrent de
 Les ordres se rejouent dans l'ordre de l'appel.
 
 Une erreur est une panne de l'hôte : slot absent, objet absent, méthode absente, mauvais nombre d'arguments, élément absent, hors liste, division par zéro, appel plus profond que 48, if attend un booléen, genres différents, cible d'écriture. Le programme ne la rattrape pas.
+Les fautes de l'oracle suivent la règle des diagnostics : anglais par défaut, français si la langue du processus est fr.
 
 `image.oo` réutilise la grammaire des énoncés, une ligne par slot vivant.
 Ce n'est pas un second langage. C'est la copie écrite, si l'hôte sauve.
