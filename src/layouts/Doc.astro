@@ -104,11 +104,12 @@ const canonical = absOf(cur);
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title === siteTitle ? siteTitle : `${title} · ${siteTitle}`} />
     <meta name="twitter:description" content={desc} />
-    <link rel="icon" type="image/jpeg" href="/mascot-icon.jpg" />
+    <link rel="icon" type="image/webp" href="/mascot-icon.webp" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121212" />
     <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-pixel-circle.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-var.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
       // Thème : applique la préférence sauvegardée avant le premier rendu (évite le flash).
       // « auto » (pas d'attribut) suit prefers-color-scheme via le CSS.
@@ -124,7 +125,7 @@ const canonical = absOf(cur);
     <div class="frame">
       <header class="top">
         <a class="brand" href={`/${locale}/`}>
-          <img class="brand-ico" src="/mascot-icon.jpg" alt="" width="22" height="22" />
+          <img class="brand-ico" src="/mascot-icon.webp" alt="" width="22" height="22" />
           {siteTitle}
         </a>
         <nav class="nav-links" aria-label="navigation">
@@ -187,7 +188,7 @@ const canonical = absOf(cur);
         </div>
         <div class="footer-wordmark" aria-hidden="true">why</div>
         <div class="footer-bottom">
-          <span class="footer-mascot"><img src="/mascot-icon.jpg" alt="" width="20" height="20" />{siteTitle}</span>
+          <span class="footer-mascot"><img src="/mascot-icon.webp" alt="" width="20" height="20" />{siteTitle}</span>
           <span>contact@noematic.eu</span>
         </div>
       </footer>
