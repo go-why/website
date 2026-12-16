@@ -2,6 +2,7 @@
 """Régénère les pages du site dérivées du dépôt.
 
 Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
+         <dépôt>/why-en.md          -> src/content/docs/en/spec.md
          <dépôt>/ref/README.md      -> src/content/docs/fr/ref.md
          <dépôt>/ref/NN-slug.md     -> src/content/docs/fr/ref-NN-slug.md
          <dépôt>/paper/essai-fr.md  -> src/content/docs/fr/essai.md
@@ -11,7 +12,7 @@ Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
          <dépôt>/CHANGELOG.md       -> src/content/docs/fr/changelog.md
 
 Le corps est le fichier du dépôt, tel quel. Le frontmatter est ajouté ici :
-titre, poids, statut et description. Les deux pages d'index portent status:
+titre, poids, statut et description. Les pages d'index portent status:
 published ; les essais portent leur description, lue ici et non dans le dépôt.
 
 Un lien vers un .md devient le slug de la page du site :
@@ -22,6 +23,11 @@ Un crochet qui n'est pas un lien est laissé tel quel : chan[T](n) et
 Pile[int](0) ne visent aucun .md.
 
 Le dépôt Why est un frère de ce site, pas un enfant : ROOT est donc nommé.
+
+La spec vit dans le dépôt Why dans ses deux langues, côte à côte : why.md et
+why-en.md. Les deux franchissent ensemble, dans le même changement. Ce script
+garantit que le site les reproduit ; il ne dit pas qu'why-en.md a suivi why.md,
+cela se voit à la lecture des deux fichiers.
 
 Les autres pages anglaises et le tutoriel c-paquet ne sont pas dérivées :
 écrites à la main, ce script ne les touche pas.
@@ -48,9 +54,11 @@ H1 = re.compile(r"^# (.+)$", re.MULTILINE)
 # Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt.
 Source = namedtuple("Source", "locale name title weight src desc published")
 
-# Les deux pages d'index : titre et poids fixes, leur H1 ne les donne pas.
+# Les pages d'index : titre et poids fixes, leur H1 ne les donne pas.
+# « The Spec » n'est pas le H1 de why-en.md, qui est « Why — spec 0 ».
 INDEX = (
     Source("fr", "spec.md", "Spécification", 10, ROOT / "why.md", "", True),
+    Source("en", "spec.md", "The Spec", 10, ROOT / "why-en.md", "", True),
     Source("fr", "ref.md", "Référence", 20, ROOT / "ref" / "README.md", "", True),
 )
 
@@ -142,8 +150,9 @@ def sources() -> list:
 def main() -> None:
     check = "--check" in sys.argv[1:]
     changed, stale = [], []
+    allsrc = sources()
 
-    for src in sources():
+    for src in allsrc:
         body = LINK.sub(lambda m: "](" + slug(m.group(1)) + ")",
                         src.src.read_text(encoding="utf-8"))
         text = page(src, body)
@@ -155,13 +164,13 @@ def main() -> None:
             dst.write_text(text, encoding="utf-8")
 
     # Une page sur le disque que le dépôt ne produit plus est un résidu.
-    wanted = {s.name for s in sources() if s.locale == "fr"}
+    wanted = {s.name for s in allsrc if s.locale == "fr"}
     stray = sorted(p.name for p in FR.glob("ref-*.md") if p.name not in wanted)
 
     for name in changed:
         print(f"→ {name:24} {'en dérive' if check else 'réécrite'}")
     if not changed:
-        print(f"→ les {len(wanted)} pages sont à jour")
+        print(f"→ les {len(allsrc)} pages sont à jour")
     for name in stray:
         print(f"✗ {name} : sur le site, aucune source dans ref/")
 
