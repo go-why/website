@@ -20,12 +20,12 @@ export const papers: Paper[] = [
     status: 'published',
     fr: {
       title: 'Why : des régions explicites sans annotation, entre C et Go',
-      desc: "Le modèle de Why, l'analyse interprocédurale des effets de stockage, et un premier état des mesures : 79 programmes de non-régression, médiane des rapports Why/C ≈ 1,01.",
+      desc: "Le modèle de Why, l'analyse interprocédurale des effets de stockage, et un premier état des mesures : 90 répertoires de programmes, médiane des rapports Why/C ≈ 1,01.",
       file: '/paper/why-overview-fr.pdf',
     },
     en: {
       title: 'Why: Explicit Regions Without Annotations, Between C and Go',
-      desc: "Why's model, interprocedural analysis of storage effects, and a first set of measurements: 79 regression programs, median Why/C ratio ≈ 1.01.",
+      desc: "Why's model, interprocedural analysis of storage effects, and a first set of measurements: 90 program directories, median Why/C ratio ≈ 1.01.",
       file: '/paper/why-overview-en.pdf',
     },
   },
