@@ -9,6 +9,8 @@ Le bloc `arena` est l'idée ajoutée. L'auteur nomme l'accolade qui est la mort,
 
 > Le bloc `arena nom { … }` crée une arène. Tout ce qui est alloué dans le bloc meurt à la fermeture de l'accolade. L'auteur ne libère pas. Le compilateur insère la libération.
 
+> Une arène peut être passée. Le paramètre s'écrit `arena`. Le type `arena` ne va qu'en paramètre. Un champ `arena` est `arène : pas un champ`, un résultat `arena` est `arène : pas un résultat`, et `nom := arena` est `arena : pas dans cette version`.
+
 ```
 func main() int {
   arena tab {

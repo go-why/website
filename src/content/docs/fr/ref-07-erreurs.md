@@ -39,6 +39,6 @@ func main() int {
 
 **Diagnostic.** `or return : la fonction ne rend pas error` — `or return` dans une fonction qui ne rend pas `error`. `or return attendu` — un appel `(T, error)` utilisé comme `T` sans `or return`. `erreur ignorée` — une `error` ignorée, hors `defer` et hors `thread`.
 
-> Une panne de l'hôte arrête le processus. Indice hors table, division par zéro, arène épuisée. Elle nomme le fichier, la ligne et la colonne : `why: fichier:ligne:colonne: message`. Elle ne se rattrape pas.
+> Une panne de l'hôte arrête le processus. Indice hors table, division par zéro, arène épuisée, décalage hors de la largeur. Elle nomme le fichier, la ligne et la colonne : `why: fichier:ligne:colonne: message`. Elle ne se rattrape pas.
 
 **Pas dans cette version.** `try`, `catch`, une panique rattrapable.

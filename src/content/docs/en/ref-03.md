@@ -7,6 +7,8 @@ The `arena` block is the added idea. The author names the brace that is the deat
 
 > The block `arena name { … }` creates an arena. Everything allocated in the block dies at the close of the brace. The author does not free. The compiler inserts the release.
 
+> An arena can be passed. The parameter is written `arena`. The `arena` type goes only in parameters. A field `arena` is `arena: not a field`, a result `arena` is `arena: not a result`, and `name := arena` is `arena: not in this version`.
+
 ```
 func main() int {
   arena tab {

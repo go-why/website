@@ -7,15 +7,15 @@ status: "in-progress"
 # Libraries — spec 0
 
 This file proposes the libraries. It does not change the language.
+The format of a C package (layout, conventions, template) is in `c-paquet.md`.
 Each package states its why. The rule of the language stays in `why.md`.
 `why.md` wins in case of conflict. Nothing here is compiled until the corresponding sentence is in `why.md` and the code goes with it.
 
 These packages speak to the system. They add values made of the types of the language. They do not add a kind.
 They are not the machine of the `.oo` document. `Part`, `Window` and `Desk` stay in the SemCards prototype, if it loads a `.oo`.
 
-The proofs that compile today are in `why-libs`, next to this repository: `libs/` holds the five packages, `application/` the `main` that imports them, `paquet/` the single-directory test from before the split.
-`extern` takes and returns `string` and `[]u8`, in addition to `int`. The proofs of `why-libs` still only see handles.
-These proofs are not named `Read`. The packages of this file wait for their functions.
+The proofs that compile today are in `why-libs`, next to this repository.
+`extern` takes and returns `string` and `[]u8`, in addition to `int`. A handle there is an `int`.
 
 The tour of `why play` has this page: `lib.Lire(doc)` loads the fixed file into a slice born in the arena `doc`, and `lib.Octets(buf)` sums the bytes. Exit code 42. It goes through the fixed embedded package `lib`, not through the `fichier` package of this file, whose `Read` still waits.
 The terminal, the client and the server are binaries. They read a pipe, or they speak to `127.0.0.1`. They do not fit in a fragment cut at 2 s.
@@ -27,9 +27,10 @@ Why. The system has a single façade, `os`. The four other packages speak to `os
 A Why library is a directory, hence a package, without `main`. The `.wo` is a lib.
 The program that uses it has the `main`. It links these libs. The format stays a single file, without a Why runtime.
 
-`import` is compiled. The split exists: `why-libs/libs` holds the five packages, `why-libs/application` holds the `main` that imports them. `why build` compiles the `.c` of the imported packages and links them to the binary; a `.wo` lib alone does not contain the façade.
+`import` is compiled. One trial fits in one directory per package: the `.wc` and the `.c` of the package. `why build` also compiles the `.c` of the imported packages and links them to the binary. A `.wo` lib alone does not contain the façade.
+The API of a package is what it exports: its first-level functions, its structs, its interfaces, and the methods of each exported struct. An exported type is named here as it is written there. The rule is in `why.md`, at the import line.
 
-An imported type is named by its bare name — `Fd`, not `os.Fd`; an imported function is named by its qualifier — `os.Open`. The parser refuses the qualifier on a type. A package that imports another sees its types in its own signatures: that is the case of `libs/serveur`, whose `Responder` interface names the `Fd` of `libs/os`.
+An imported type is named by its bare name — `Fd` — or by its qualifier — `os.Fd`; the qualifier names the same declaration wherever a type is read. An imported function is named by its qualifier — `os.Open`. A package that imports another sees its types in its own signatures: that is the case of `libs/serveur`, whose `Responder` interface names the `Fd` of `libs/os`.
 
 Five packages. A single façade.
 
@@ -217,7 +218,7 @@ The raw mode is returned by `defer t.Restore()`.
 ## 6. client
 
 The client sends a buffer and reads the answer in another. It does not know HTTP.
-A request that contains `13` and `10` is a `[]u8`. A Why `string` does not carry these bytes: `\` is refused in a literal.
+A request that contains `13` and `10` is a `[]u8`: it is the buffer that `ReadUntil` fills and that the caller re-frames. `\r` and `\n` name the same bytes in a `string`, but a `string` is immutable and does not fill.
 
 ```
 func Exchange(f Fd, req []u8, rep []u8) (int, error) {
@@ -288,7 +289,7 @@ Each step has its proof. The proof launches the `.wo` and looks at the exit code
 4. `ReadLine`, with a pipe. The raw mode has a proof that restores the state even if the program stops by `defer`.
 5. `Exchange` and `Serve` in the clear, on `127.0.0.1`, in the same proof. The exit code is the state read by `Status`.
 6. The TLS link line. `DialTls` and `AcceptTls`. The proof `testdata/tls` is that of `Serve`: `ServeConn`, two clients, sum 42. `ServeTls`, the endless loop, is not in this proof.
-7. `import`, the five directories, and the `.c` of the imported packages linked to the binary. Done: `why-libs/libs` and `why-libs/application`, test `why-libs/preuve.sh` — ten lines, including `tube application 42`.
+7. `import`, the five directories, and the `.c` of the imported packages linked to the binary. `import` is compiled, with the types, the interfaces and the methods. The five directories are `why-libs/libs`, and `why-libs/application` imports the five: the proof is the tenth line of `preuve.sh`.
 8. `thread`. `Serve` passes to a thread per connection. The proof launches two clients together and returns the sum of the two states.
 9. `Seek` and `Tell`. This step follows `Open` and `(Fd) Read`. It does not follow `fichier.Read`. Proof: open a fixed file, seek to the middle, read the end. The sum of the bytes read is the exit code.
 10. Sum in N threads. This step follows `Seek`. `thread` is already compiled. It does not wait for `select`, `freeze`, `arena shared`, nor `Serve`. The file, the bounds on the byte 10 and the sends of `int` are in §7 of `TODO.md`. The exit code is the sum, at most 255.

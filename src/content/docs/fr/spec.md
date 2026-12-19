@@ -98,12 +98,19 @@ Pourquoi. Un seul nombre, l'entier du mot machine. Un document chargé par un pr
 
 Un struct a au moins un champ. Un struct ne se contient pas. Un champ `*T` ne le contient pas. `struct Noeud { suite *Noeud }` est admis.
 
+Un littéral entier s'écrit en décimal : `010` vaut dix, pas huit. Un littéral entier qui ne tient pas dans un `int` est `entier trop grand`.
+
 `/` et `%` tronquent vers zéro. `-n` est l'unaire. `0 - n` est admis.
 Les opérandes et les arguments s'évaluent de gauche à droite. Un appel se termine avant l'opérande ou l'argument suivant.
 `==` exige deux valeurs de même genre. `!=`, `<`, `>`, `<=`, `>=` sont les signes du C.
 `<`, `>`, `<=`, `>=` comparent deux entiers.
 Une comparaison rend un `bool`. `!`, `&&` et `||` prennent des booléens.
 `&&` et `||` court-circuitent : l'opérande droit ne court pas quand le gauche a déjà décidé.
+`&`, `|`, `^`, `<<` et `>>` sont les opérateurs bit à bit. Les deux opérandes sont du même genre, un `int` ou un `u8`, et l'opérateur rend ce genre. Un `&` n'est pas une forme de `&&`.
+`|` et `^` lient comme `+` et `-`. `&`, `<<` et `>>` lient comme `*`, `/` et `%`.
+Le compte d'un décalage est vérifié. Un compte négatif, ou un compte grand comme la largeur du genre, est la panne hôte `décalage hors de la largeur`. La largeur d'un `u8` est huit, celle d'un `int` est la largeur du mot machine.
+Le décalage à droite d'un négatif est arithmétique : le signe reste.
+Les entiers signés tournent. `+`, `-`, `*` et l'unaire rendent le mot qui porte le reste de la division par deux élevé à la largeur du mot : `cc` est appelé avec `-fwrapv`. Un dépassement n'est pas une panne. L'unaire du mot le plus petit rend ce même mot, et le `/` de ce mot par `(0 - 1)` aussi ; son `%` rend zéro. L'unaire porte son signe dans la grandeur du littéral : le mot le plus petit s'écrit `0 - 9223372036854775807 - 1`, car `9223372036854775808` est `entier trop grand`.
 `if` prend un booléen. Le bloc court quand il est vrai. `else` est l'autre bloc, sur la même ligne que `}`. `else if` enchaîne.
 `for` répète le bloc tant que le booléen est vrai. Le pas est une instruction du corps. Pas de `break`.
 `for x in xs` copie la tranche avant le premier tour. `x` est l'élément, un nom du corps. `for i, x in xs` lie aussi l'indice avant l'élément. `i` est un `int` du corps. L'affecter ne change pas le pas.
@@ -124,12 +131,14 @@ Le littéral `map[K]V{k: v}` vit dans le bloc `arena nom` et meurt avec lui. San
 Une clé répétée garde la dernière valeur. L'ordre des clés est celui de la première apparition. `len(m)` est le nombre de clés.
 Une clé `int` est le nombre. Une clé `string` est les octets.
 `for v in m` copie la map avant le premier tour. `v` est la valeur, un nom du corps. `for k, v in m` lie la clé avant la valeur. Affecter `k` ou `v` ne change pas la map.
-Une chaîne littérale est les octets entre les guillemets. `\` est refusé.
+Une chaîne littérale est les octets entre les guillemets. Cinq échappements nomment un octet : `\n` `\t` `\r` `\\` `\'`. Un `\` suivi d'autre chose est `échappement`.
+Un littéral de caractère s'écrit entre guillemets simples et a le type `u8` : `'a'`, `'9'`, `'\n'`. Un seul octet entre les guillemets, sinon c'est `caractère mal formé`. Un guillemet simple sans fermant est `caractère non terminé`.
 `or return` propage une erreur. `or` n'est pas un opérateur booléen.
 Pas de flottant. Un dessin à échelle fixe compte en `int`.
 Un flottant étranger entre par `extern` et ne reste pas dans le langage.
 
 `string` n'est pas une tranche mutable. `[]u8(s)` copie ses octets dans l'arène du bloc courant. Hors d'un bloc, la copie vit dans la pile de l'appel et ne sort pas de l'appel.
+`u8(x)` et `int(x)` passent un scalaire d'un genre à l'autre. `u8(x)` rend un `u8`, et un `x` hors de `0 .. 255` est la panne hôte `octet hors de 0 et 255`. `int(x)` rend un `int`. Les deux prennent un `int` ou un `u8`. Le même genre passe tel quel. Un autre genre est `u8 attend un int` ou `int attend un u8`. `bool` n'entre pas.
 `*T` pointe vers un `int`, un `bool`, un `u8` ou un struct. `p := *T` est le pointeur nul.
 `*p` lit. `*p = v` écrit. Lire ou écrire le pointeur nul est la panne `pointeur nul`.
 `p = x`, un argument ou un `return` prend l'adresse de `x` quand le type attendu est `*T`, que `x` a le type `T`, et que `x` est une variable, un champ ou un élément. Il n'y a pas d'opérateur `&`.
@@ -169,7 +178,7 @@ Règles.
    Un `return` évalue son résultat, puis sort de chaque bloc ouvert, de l'intérieur vers l'extérieur. La sortie d'un bloc ferme les canaux dont le nom meurt ici, attend les fils lancés ici, puis exécute les `defer` du dernier au premier. Les gardes qui restent meurent, et l'arène du bloc se libère. `arena thread` ne se libère pas à cette accolade. Le corps d'un `for` ferme ses canaux et exécute ses `defer` à chaque tour. Il n'attend pas ses fils : ils le sont au bloc qui contient le `for`. Un fil lancé dans un appel différé est attendu avant le retour de cet appel.
 
 L'auteur n'écrit pas `free`. Il nomme le bloc dont la fin est la mort.
-Une arène peut être passée. Le paramètre s'écrit `arena`.
+Une arène peut être passée. Le paramètre s'écrit `arena`. Le type `arena` ne va qu'en paramètre. Un champ `arena` est `arène : pas un champ`, un résultat `arena` est `arène : pas un résultat`, et `nom := arena` est `arena : pas dans cette version`.
 `a.make([]T, n)` alloue une tranche de longueur `n` dans `a`, initialisée à zéro. `n` négatif est la panne `taille négative`. Si le nombre d'octets ne tient pas, ou si l'hôte ne peut pas allouer, la panne est `arène épuisée`.
 `a.append(xs, v)` rend une tranche neuve dans `a`, de longueur `len(xs) + 1`, qui se termine par `v`. L'ajout peut prolonger les octets de `xs`. `xs` garde sa longueur, et écrire dans cette longueur écrit dans le préfixe de la tranche rendue. Sinon la tranche rendue est une copie. Le stockage du résultat meurt avec l'arène de `a`. Les octets d'origine ne meurent avec `a` que s'ils y étaient déjà. Si `len(xs)` est déjà le plus grand `int`, ou si le nombre d'octets de la tranche neuve ne tient pas, la panne est `arène épuisée`.
 `new` n'existe pas.
@@ -376,8 +385,7 @@ Une prise vide peut sortir. Rendre une prise reçue en paramètre est admis : l'
 Dans un struct envoyé, une `entree[T]` ou une `sortie[T]` se copie. Elle ne ferme pas le canal. Le struct n'est pas une garde pour cette prise.
 
 `c.send(v)` rend `error`. La file pleine bloque. Ce n'est pas une erreur. `nil` veut dire que `v` est entré. `c.receive()` rend `(T, error)`. La file vide bloque. `nil` veut dire que la valeur est reçue. Après la fermeture, l'envoi rend `error("fermé")`. Chaque réception rend une place encore pleine, puis, quand il n'en reste plus, la valeur zéro de `T` et `error("fermé")`.
-L'envoi copie un `int`, un `bool`, un `u8`. Il copie les octets d'une `string` ou d'une `error`. Il déplace une garde. Une tranche, une map, un pointeur ou une interface passe s'il est `freeze` et qu'il vit dans une `arena shared` encore ouverte à la réception. Sinon c'est `le pointeur ne sort pas`. Un struct se traite champ par champ. Une valeur qui a encore un alias mutable est `alias`.
-La réception d'une `string` ou d'une `error` copie comme `[]u8` : dans l'arène du bloc courant, ou sur la pile de l'appel s'il n'y a pas de bloc. La copie de la pile ne sort pas de l'appel.
+L'élément d'un canal est un `int`, un `bool`, un `u8`, un `chan`, une `entree`, une `sortie`, ou un struct dont chaque champ est dans cette liste. Un autre élément — une `string`, une `error`, une tranche, une map, un pointeur ou une interface — est `pas dans cette version`. L'envoi copie un `int`, un `bool` ou un `u8`. Il déplace une garde. Un struct se traite champ par champ.
 Plusieurs fils bloqués sur le même canal sont servis dans l'ordre d'arrivée.
 
 `p := freeze(x)` déplace `x`. Sans valeur, le message est `freeze attend une valeur`. En tête d'énoncé, hors du `:=` qui la définit, elle est `freeze attend un :=`. `freeze` marque le stockage. Il ne change pas d'arène et ne rend pas une arène privée partageable. Une écriture qui atteint ce stockage est `freeze`, y compris dans le fil qui l'a ouvert. L'envoi et la réception écrivent le canal : un canal `freeze` les refuse. S'il reste un alias mutable, le message est `alias`.
@@ -482,6 +490,7 @@ Pourquoi. `extern` est une signature écrite à la main. Why ne parse pas les en
 `extern func` déclare une fonction C, signature écrite à la main.
 Why ne libère pas la mémoire allouée par C. `defer` le fait.
 Pas d'en-tête parsé.
+`why build --externs` et `why run --externs` donnent au sidecar les prototypes Why des `extern`. Une définition qui contredit la signature est alors `conflicting types` devant le C. Sans le mot, le sidecar se compile seul. Le mot est opt-in et ne porte que sur les sidecars. `why check` ne l'accepte pas : il n'appelle pas le C.
 Un `extern` prend et rend `int`, `string` et `[]u8`. Un autre type est refusé. Le message est `extern attend int, string ou []u8`. Sur une paire, il pointe la `(`.
 Une `string` passée à C est le pointeur des octets, puis leur nombre. Why n'ajoute pas l'octet nul. La fonction C copie et ajoute le nul si le système l'exige.
 Un `[]u8` passé à C est le pointeur des octets, puis leur nombre. Ces octets survivent à l'appel, sur la pile ou dans une arène. C écrit dedans. Il ne les alloue pas.
@@ -502,6 +511,8 @@ Les phrases citées dans cette spécification sont la forme française. Le texte
 Une panne hôte est un littéral écrit dans le C au moment de `why build`. Le `.wo` ne relit pas la locale. Un binaire compilé en anglais dit la panne anglaise sur une machine française.
 `why play` suit la langue de la page pour la vérification et l'émission de ce fragment. Le `.wo` lancé ensuite garde cette langue.
 Sans `main`, le `.wo` est une lib. Avec `main`, c'est un binaire.
+`main` n'a pas de paramètres, n'est pas `extern`, et son résultat est `int` ou rien.
+`func main()` rend 0 au processus. `func main() int` rend cet entier, tronqué au `int` C.
 Un binaire peut lier des libs `.wo`. Le format est un seul fichier, sans runtime Why.
 Les arènes sont des appels insérés par le compilateur, pas une bibliothèque dynamique.
 
@@ -631,6 +642,7 @@ Pourquoi. Ces refus gardent l'idée unique. Un ramasse-miettes, un borrow checke
 - Le borrow checker et les durées de vie nommées sur les pointeurs.
 - L'héritage, la surcharge, les classes abstraites.
 - L'arithmétique de pointeur, l'allocation cachée, le destructeur écrit par l'auteur. La libération d'une garde est insérée par le compilateur, comme celle d'un bloc.
+- L'arithmétique vérifiée dans le langage. Un `int` qui rendrait une erreur paierait la comparaison sur chaque `+`, y compris là où l'auteur n'en veut pas. Le langage tourne, au coût du C. Les formes qui nomment le dépassement sont une bibliothèque : on ne paie que là où on l'appelle.
 - Le verrou, dans le langage ou dans une bibliothèque Why. Deux fils ne partagent pas une donnée mutable. Un `extern` qui cache un verrou laisse un alias que le vérificateur ne voit pas.
 - Les macros, les annotations, le code à la compilation.
 - Les exceptions.

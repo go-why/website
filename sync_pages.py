@@ -10,10 +10,13 @@ Source : <dépôt>/why.md             -> src/content/docs/fr/spec.md
          <dépôt>/blog/billet-fr.md  -> src/content/docs/fr/billet.md
          <dépôt>/blog/billet-en.md  -> src/content/docs/en/billet.md
          <dépôt>/CHANGELOG.md       -> src/content/docs/fr/changelog.md
+         <dépôt>/lib-spec.md        -> src/content/docs/fr/lib.md
 
 Le corps est le fichier du dépôt, tel quel. Le frontmatter est ajouté ici :
-titre, poids, statut et description. Les pages d'index portent status:
-published ; les essais portent leur description, lue ici et non dans le dépôt.
+titre, poids, statut et description. Le statut est celui de la page : les pages
+publiées portent published, celles qui attendent leur suite portent in-progress,
+les chapitres de référence n'en portent aucun. Les essais portent leur
+description, lue ici et non dans le dépôt.
 
 Un lien vers un .md devient le slug de la page du site :
     c-paquet.md        -> c-paquet
@@ -51,15 +54,16 @@ LINK = re.compile(r"\]\(([^)]+\.md)\)")
 NUM = re.compile(r"^(\d\d)-")
 H1 = re.compile(r"^# (.+)$", re.MULTILINE)
 
-# Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt.
-Source = namedtuple("Source", "locale name title weight src desc published")
+# Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt. Statut vide :
+# aucune ligne status dans le frontmatter.
+Source = namedtuple("Source", "locale name title weight src desc status")
 
 # Les pages d'index : titre et poids fixes, leur H1 ne les donne pas.
 # « The Spec » n'est pas le H1 de why-en.md, qui est « Why — spec 0 ».
 INDEX = (
-    Source("fr", "spec.md", "Spécification", 10, ROOT / "why.md", "", True),
-    Source("en", "spec.md", "The Spec", 10, ROOT / "why-en.md", "", True),
-    Source("fr", "ref.md", "Référence", 20, ROOT / "ref" / "README.md", "", True),
+    Source("fr", "spec.md", "Spécification", 10, ROOT / "why.md", "", "published"),
+    Source("en", "spec.md", "The Spec", 10, ROOT / "why-en.md", "", "published"),
+    Source("fr", "ref.md", "Référence", 20, ROOT / "ref" / "README.md", "", "published"),
 )
 
 # Les essais : écrits dans paper/ du dépôt, en deux langues, même structure.
@@ -68,11 +72,11 @@ ESSAYS = (
     Source("fr", "pike.md", "", 55,
            ROOT / "paper" / "article-pike-thompson-why-fr.md",
            "Les cinq règles de Rob Pike mesurées sur un vrai compilateur : Why les tient, "
-           "et le fichier central a quand même grossi.", True),
+           "et le fichier central a quand même grossi.", "published"),
     Source("en", "pike.md", "", 55,
            ROOT / "paper" / "article-pike-thompson-why.md",
            "Rob Pike's five rules measured against a real compiler: Why keeps them, and "
-           "the central file still grew.", True),
+           "the central file still grew.", "published"),
 )
 
 # Les billets : écrits dans blog/ du dépôt, en deux langues, même slug des
@@ -83,11 +87,11 @@ BLOG = (
     Source("fr", "anatomie-serveur-resp.md", "", 54,
            ROOT / "blog" / "2025-12-anatomie-serveur-resp-why.md",
            "Un clone du protocole Redis en Why, face à Redis 7.0.15, et un piège TCP — "
-           "Nagle — qui n'avait rien à voir avec le langage.", True),
+           "Nagle — qui n'avait rien à voir avec le langage.", "published"),
     Source("en", "anatomie-serveur-resp.md", "", 54,
            ROOT / "blog" / "2025-12-anatomie-serveur-resp-why-en.md",
            "A clone of the Redis protocol in Why, face to face with Redis 7.0.15, and a "
-           "TCP trap — Nagle — that had nothing to do with the language.", True),
+           "TCP trap — Nagle — that had nothing to do with the language.", "published"),
 )
 
 # Les chapitres de référence portent 100 + le numéro de la section de why.md.
@@ -102,7 +106,16 @@ REF = 100
 # anglaise n'existe pas, la bascule de langue retombe sur /en/.
 JOURNAL = (
     Source("fr", "changelog.md", "", 52, ROOT / "CHANGELOG.md",
-           "Les versions de Why, ce qui a changé dans chacune.", True),
+           "Les versions de Why, ce qui a changé dans chacune.", "published"),
+)
+
+# Les librairies. Le dépôt tient lib-spec.md, une proposition qui ne change pas
+# le langage ; la page du site la reproduit telle quelle. Le titre est nommé ici
+# et non lu dans le H1, qui porte la mention « spec 0 » que la nav n'a pas.
+# Le statut est in-progress : les paquets que la page nomme attendent leur code.
+# La page anglaise n'a pas de source dans le dépôt ; elle est écrite à la main.
+LIB = (
+    Source("fr", "lib.md", "Librairies", 30, ROOT / "lib-spec.md", "", "in-progress"),
 )
 
 
@@ -116,8 +129,8 @@ def slug(target: str) -> str:
 
 def page(src: Source, body: str) -> str:
     head = ["---", f'title: "{src.title}"', f"weight: {src.weight}"]
-    if src.published:
-        head.append('status: "published"')
+    if src.status:
+        head.append(f'status: "{src.status}"')
     if src.desc:
         head.append(f'description: "{src.desc}"')
     head.append("---")
@@ -137,13 +150,13 @@ def titled(src: Source) -> Source:
 def sources() -> list:
     if not (ROOT / "why.md").is_file():
         raise SystemExit(f"✗ dépôt Why introuvable : {ROOT}\n  attendu à côté de {HERE}")
-    out = [titled(s) for s in INDEX + ESSAYS + BLOG + JOURNAL]
+    out = [titled(s) for s in INDEX + ESSAYS + BLOG + JOURNAL + LIB]
     for path in sorted((ROOT / "ref").glob("[0-9][0-9]-*.md")):
         h1 = H1.search(path.read_text(encoding="utf-8"))
         if not h1:
             raise SystemExit(f"✗ {path.name} : pas de titre H1, le frontmatter n'a rien à lire")
         out.append(Source("fr", "ref-" + path.name, h1.group(1),
-                          REF + int(NUM.match(path.name).group(1)), path, "", False))
+                          REF + int(NUM.match(path.name).group(1)), path, "", ""))
     return out
 
 

@@ -7,10 +7,86 @@ description: "Les versions de Why, ce qui a changé dans chacune."
 
 # Changelog
 
+## Non publié
+
+- Syntaxe : les entiers signés tournent. `+`, `-`, `*` et l'unaire rendent le mot
+  qui porte le reste de la division par deux élevé à la largeur du mot : `cc` est
+  appelé avec `-fwrapv`. Un dépassement n'est pas une panne.
+- Épreuve `tourner` : le mot le plus petit, code de sortie 42.
+- Tour : les pages `Décimal` et `Tournent`, entre Arithmétique et Octet. Le
+  chapitre Base en compte douze.
+- Défi : l'indice du niveau 13-type dit que `lib.Solde` nomme le même type que
+  `Solde`.
+- Référence : les pages Valeurs, Mémoire et Concurrence reprennent les phrases de
+  la spec écrites dans v0.1.2.
+
 ## v0.1.2
 
-- Aucune syntaxe neuve : la surface rendue est celle de v0.1.1. Le runtime,
-  la spec et les bancs ont bougé.
+- Syntaxe : un littéral entier s'écrit en décimal — `010` vaut dix, pas huit — et
+  un littéral entier qui ne tient pas dans un `int` est `entier trop grand`.
+- Mémoire : le type `arena` ne va qu'en paramètre. Un champ `arena` est
+  `arène : pas un champ`, un résultat `arena` est `arène : pas un résultat`, et
+  `nom := arena` est `arena : pas dans cette version`.
+- Concurrence : l'élément d'un canal est un `int`, un `bool`, un `u8`, un `chan`,
+  une `entree`, une `sortie`, ou un struct dont chaque champ est dans cette
+  liste. Un autre élément — une `string`, une `error`, une tranche, une map, un
+  pointeur ou une interface — est `pas dans cette version`. La spec promettait
+  l'envoi des octets d'une `string` ou d'une `error` et le passage d'une tranche
+  `freeze` par `arena shared` ; la porte d'élément rend les deux inatteignables,
+  et §8 les lâche.
+- Syntaxe : `main` n'a pas de paramètres, n'est pas `extern`, et son résultat est
+  `int` ou rien. `func main()` rend 0 au processus ; `func main() int` rend cet
+  entier, tronqué au `int` C.
+- Épreuve `decimaux` : `010` vaut dix, code de sortie 42.
+- Épreuves : `trop_grand`, `arene_champ`, `canal_element` et `main_sign` rendent
+  les diagnostics écrits dans la spec.
+- Build : `why build --externs` et `why run --externs`. Le compilateur écrit les
+  prototypes des `extern` dans un en-tête pré-inclué devant chaque compilation de
+  sidecar. Un sidecar dont la définition contredit la signature Why rend alors
+  `conflicting types` ; sans le mot, il se compile seul et la divergence passe.
+  Opt-in, sidecars seuls : le `unit.c` émis appelle depuis la même source.
+  `why check` n'appelle pas `cc` et ne porte pas le mot.
+- Sidecars : douze définitions rendaient un `[]u8` en `const uint8_t *`.
+  `c-paquet.md` dit que C y écrit ; le `const` est ôté.
+- Sidecars : six définitions omettaient la longueur d'une tranche. Le C reçoit le
+  pointeur puis sa longueur, `intptr_t buf_n`, que `(void)buf_n;` marque inutilisée.
+  Le balayage qui a trouvé le `const` n'en rendait qu'une par répertoire : `why
+  build` s'arrête à la première erreur C, et `terminal` en portait deux.
+- Build : `runExit` allume le mot. Chaque épreuve à sidecar porte la vérification
+  des prototypes Why contre la définition C.
+
+- Syntaxe : le littéral de caractère `'a'` est un `u8`. Cinq échappements
+  s'écrivent dans une `string` et dans un littéral de caractère : `\n` `\t`
+  `\r` `\\` `\'`. Tout autre `\` est `échappement`.
+- `u8(x)` et `int(x)` convertissent un entier et un octet, et l'identité
+  passe. Un `u8` hors de 0 et 255 est une panne hôte, `octet hors de 0 et
+  255`, sur le modèle de `why_div`. `u8` ne franchit pas `extern`.
+- Épreuve `octet` : littéraux de caractère, échappements et conversions,
+  code de sortie 42.
+- Syntaxe : `&` `|` `^` `<<` `>>` sont les opérateurs bit à bit, sur `int` et sur
+  `u8`. Les deux opérandes sont du même genre et l'opérateur rend ce genre. `|` et
+  `^` lient comme `+` et `-` ; `&`, `<<` et `>>` lient comme `*`, `/` et `%`. Un
+  opérande d'un autre genre est `attendu int ou u8`, deux genres différents sont
+  `bit à bit : %s et %s`.
+- Runtime : `why_shl` et `why_shr`. Un compte négatif, ou un compte grand comme la
+  largeur du genre — huit pour un `u8`, le mot machine pour un `int` — est la panne
+  hôte `décalage hors de la largeur`. Le décalage à droite d'un négatif est
+  arithmétique : le signe reste.
+- Lexique : `&` et `|` sont des opérateurs. Les suggestions `on écrit &&` et
+  `on écrit ||` disparaissent avec eux.
+- Épreuve `bits` : un `int` packed en quatre octets et les cinq opérateurs,
+  code de sortie 42.
+- Tour : la page `Octet`, entre Arithmétique et Composée.
+- Tour : la page `Bits`, entre Octet et Composée. Le chapitre Base en compte dix.
+- Livre : « Appeler C » renvoie au chapitre du système de build, en français et en
+  anglais.
+- Défi : `ranger(a, v)` range un entier en quatre octets. Le niveau porte le
+  numéro qui suit la suite globale ; l'acte I l'accueille parce que les opérateurs
+  bit à bit tiennent dans le langage, sans C.
+- Défi : `07-octets` change de mur. `int(b)` est arrivé, et le pur somme un
+  tampon — le mur « l'octet n'arithmétise pas » ne tenait plus. Le niveau pousse
+  un tampon sur la sortie, ce que le langage n'a pas : `oc_ecrire` en C, `fwrite`
+  rendu par la longueur. `so.c` devient `oc.c`.
 - Runtime : le pool de fils n'a pas de plafond. Un worker de plus naît dès
   que les tâches en file dépassent les workers garés ; attendre qu'`idle`
   tombe à zéro laissait une rafale de lancements sans worker.

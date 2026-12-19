@@ -17,6 +17,8 @@ Le fil est celui du système. Why n'a pas d'ordonnanceur : le plafond reste celu
 
 > `c.send(v)` rend `error`. La file pleine bloque. `nil` veut dire que `v` est entré. `c.receive()` rend `(T, error)`. La file vide bloque.
 
+> L'élément d'un canal est un `int`, un `bool`, un `u8`, un `chan`, une `entree`, une `sortie`, ou un struct dont chaque champ est dans cette liste. Un autre élément — une `string`, une `error`, une tranche, une map, un pointeur ou une interface — est `pas dans cette version`. L'envoi copie un `int`, un `bool` ou un `u8`. Il déplace une garde. Un struct se traite champ par champ.
+
 > `p := freeze(x)` déplace `x`. `freeze` marque le stockage. Une écriture qui atteint ce stockage est `freeze`.
 
 > `arena shared nom { }` meurt à l'accolade, après l'attente des fils lancés dedans. `nom.make` et `nom.append` restent sur le fil qui a ouvert le bloc.

@@ -98,12 +98,19 @@ Why. A single number, the machine-word integer. A document loaded by a program c
 
 A struct has at least one field. A struct does not contain itself. A `*T` field does not. `struct Noeud { suite *Noeud }` is allowed.
 
+An integer literal is written in decimal: `010` is ten, not eight. An integer literal that does not fit in an `int` is `integer too large`.
+
 `/` and `%` truncate toward zero. `-n` is the unary. `0 - n` is allowed.
 Operands and arguments evaluate left to right. A call finishes before the next operand or argument.
 `==` requires two values of the same kind. `!=`, `<`, `>`, `<=`, `>=` are the signs of C.
 `<`, `>`, `<=`, `>=` compare two integers.
 A comparison returns a `bool`. `!`, `&&` and `||` take booleans.
 `&&` and `||` short-circuit: the right operand does not run when the left has already decided.
+`&`, `|`, `^`, `<<` and `>>` are the bitwise operators. Both operands are of the same kind, an `int` or a `u8`, and the operator returns that kind. A `&` is not a form of `&&`.
+`|` and `^` bind like `+` and `-`. `&`, `<<` and `>>` bind like `*`, `/` and `%`.
+The count of a shift is checked. A negative count, or a count as large as the width of the kind, is the host fault `décalage hors de la largeur`. The width of a `u8` is eight, that of an `int` is the width of the machine word.
+The right shift of a negative is arithmetic: the sign stays.
+Signed integers wrap. `+`, `-`, `*` and the unary return the word that carries the remainder of the division by two raised to the width of the word: `cc` is called with `-fwrapv`. An overflow is not a fault. The unary of the smallest word returns that same word, and so does the `/` of that word by `(0 - 1)`; its `%` returns zero. The unary carries its sign in the magnitude of the literal: the smallest word is written `0 - 9223372036854775807 - 1`, because `9223372036854775808` is `integer too large`.
 `if` takes a boolean. The block runs when it is true. `else` is the other block, on the same line as `}`. `else if` chains.
 `for` repeats the block while the boolean is true. The step is a statement of the body. No `break`.
 `for x in xs` copies the slice before the first turn. `x` is the element, a name of the body. `for i, x in xs` also binds the index before the element. `i` is an `int` of the body. Assigning it does not change the step.
@@ -124,12 +131,14 @@ The literal `map[K]V{k: v}` lives in the `arena name` block and dies with it. Wi
 A repeated key keeps the last value. The order of the keys is that of first appearance. `len(m)` is the number of keys.
 An `int` key is the number. A `string` key is the bytes.
 `for v in m` copies the map before the first turn. `v` is the value, a name of the body. `for k, v in m` binds the key before the value. Assigning `k` or `v` does not change the map.
-A string literal is the bytes between the quotes. `\` is refused.
+A string literal is the bytes between the quotes. Five escapes name one byte: `\n` `\t` `\r` `\\` `\'`. A `\` followed by anything else is `bad escape`.
+A character literal is written between single quotes and has the type `u8`: `'a'`, `'9'`, `'\n'`. One byte between the quotes, else it is `malformed character`. A single quote with no closing one is `unterminated character`.
 `or return` propagates an error. `or` is not a boolean operator.
 No float. A drawing at fixed scale counts in `int`.
 A foreign float enters by `extern` and does not stay in the language.
 
 `string` is not a mutable slice. `[]u8(s)` copies its bytes into the arena of the current block. Outside a block, the copy lives in the call stack and does not leave the call.
+`u8(x)` and `int(x)` move a scalar from one type to the other. `u8(x)` renders a `u8`, and an `x` outside `0 .. 255` is the host fault `byte out of 0..255`. `int(x)` renders an `int`. Both take an `int` or a `u8`. The same type passes as it is. Another type is `u8 expects an int` or `int expects an u8`. `bool` does not enter.
 `*T` points to an `int`, a `bool`, a `u8` or a struct. `p := *T` is the null pointer.
 `*p` reads. `*p = v` writes. Reading or writing the null pointer is the fault `null pointer`.
 `p = x`, an argument or a `return` takes the address of `x` when the expected type is `*T`, `x` has the type `T`, and `x` is a variable, a field or an element. There is no `&` operator.
@@ -169,7 +178,7 @@ Rules.
    A `return` evaluates its result, then leaves each open block, from the inside out. The exit of a block closes the channels whose name dies here, waits for the threads launched here, then runs the `defer` from the last to the first. The guards that remain die, and the arena of the block is freed. `arena thread` is not freed at this brace. The body of a `for` closes its channels and runs its `defer` each turn. It does not wait for its threads: they are waited at the block that contains the `for`. A thread launched in a deferred call is waited before the return of that call.
 
 The author does not write `free`. He names the block whose end is the death.
-An arena can be passed. The parameter is written `arena`.
+An arena can be passed. The parameter is written `arena`. The `arena` type goes only in parameters. A field `arena` is `arena: not a field`, a result `arena` is `arena: not a result`, and `nom := arena` is `arena: not in this version`.
 `a.make([]T, n)` allocates a slice of length `n` in `a`, initialized to zero. A negative `n` is the fault `negative size`. If the number of bytes does not fit, or if the host cannot allocate, the fault is `arena exhausted`.
 `a.append(xs, v)` returns a new slice in `a`, of length `len(xs) + 1`, that ends with `v`. The append may extend the bytes of `xs`. `xs` keeps its length, and writing in this length writes in the prefix of the returned slice. Otherwise the returned slice is a copy. The storage of the result dies with the arena of `a`. The original bytes die with `a` only if they were already there. If `len(xs)` is already the largest `int`, or if the number of bytes of the new slice does not fit, the fault is `arena exhausted`.
 `new` does not exist.
@@ -376,8 +385,7 @@ An empty end may leave. Returning a received end as a parameter is allowed: the 
 In a sent struct, an `entree[T]` or a `sortie[T]` is copied. It does not close the channel. The struct is not a guard for this end.
 
 `c.send(v)` returns `error`. A full queue blocks. It is not an error. `nil` means `v` entered. `c.receive()` returns `(T, error)`. An empty queue blocks. `nil` means the value was received. After the close, the send returns `error("fermé")`. Each receive returns a slot still full, then, when none remain, the zero value of `T` and `error("fermé")`.
-The send copies an `int`, a `bool`, a `u8`. It copies the bytes of a `string` or an `error`. It moves a guard. A slice, a map, a pointer or an interface passes if it is `freeze` and it lives in an `arena shared` still open at the receive. Otherwise it is `the pointer does not escape`. A struct is handled field by field. A value that still has a mutable alias is `alias`.
-The receive of a `string` or an `error` copies like `[]u8`: into the arena of the current block, or on the call stack if there is no block. The stack copy does not leave the call.
+The element of a channel is an `int`, a `bool`, a `u8`, a `chan`, an `entree`, a `sortie`, or a struct whose every field is in this list. Another element — a `string`, an `error`, a slice, a map, a pointer or an interface — is `not in this version`. The send copies an `int`, a `bool` or a `u8`. It moves a guard. A struct is handled field by field.
 Several threads blocked on the same channel are served in order of arrival.
 
 `p := freeze(x)` moves `x`. Without a value, the message is `freeze expects a value`. At the head of a statement, outside the `:=` that defines it, it is `freeze expects a :=`. `freeze` marks the storage. It does not change the arena and does not return a private arena shareable. A write that reaches this storage is `freeze`, including in the thread that opened it. The send and the receive write the channel: a `freeze` channel refuses them. If a mutable alias remains, the message is `alias`.
@@ -476,6 +484,7 @@ Why. `extern` is a hand-written signature. Why does not parse C headers. `defer`
 `extern func` declares a C function, hand-written signature.
 Why does not free memory allocated by C. `defer` does.
 No parsed header.
+`why build --externs` and `why run --externs` give the sidecar the Why prototypes of the `extern`s. A definition that contradicts the signature is then `conflicting types` before the C. Without the word, the sidecar compiles alone. The word is opt-in and reaches only the sidecars. `why check` does not take it: it does not call the C.
 An `extern` takes and returns `int`, `string` and `[]u8`. Any other type is refused. The message is `extern expects int, string, or []u8`. On a pair, it points to the `(`.
 A `string` passed to C is the pointer to the bytes, then their count. Why does not add the null byte. The C function copies and adds the null if the system requires it.
 A `[]u8` passed to C is the pointer to the bytes, then their count. These bytes survive the call, on the stack or in an arena. C writes into them. It does not allocate them.
@@ -492,6 +501,8 @@ Why. The `.wo` is a native binary, without a Why runtime. `why run` on a directo
 The absent directory is the current directory.
 The diagnostics go to the error output. `unreachable code` does not refuse the package.
 Without `main`, the `.wo` is a lib. With `main`, it is a binary.
+`main` has no parameters, is not `extern`, and its result is `int` or nothing.
+`func main()` returns 0 to the process. `func main() int` returns that integer, truncated to the C `int`.
 A binary can link `.wo` libs. The format is a single file, without a Why runtime.
 The arenas are calls inserted by the compiler, not a dynamic library.
 
@@ -620,6 +631,7 @@ Why. These refusals keep the single idea. A garbage collector, a borrow checker,
 - The borrow checker and the named lifetimes on the pointers.
 - The inheritance, the overloading, the abstract classes.
 - The pointer arithmetic, the hidden allocation, the destructor written by the author. The release of a guard is inserted by the compiler, as that of a block.
+- Checked arithmetic in the language. An `int` that returned an error would pay the comparison on every `+`, including where the author does not want it. The language wraps, at the cost of C. The forms that name the overflow are a library: you pay only where you call it.
 - The lock, in the language or in a Why library. Two threads do not share a mutable datum. An `extern` that hides a lock leaves an alias the verifier does not see.
 - The macros, the annotations, the code at compile time.
 - The exceptions.

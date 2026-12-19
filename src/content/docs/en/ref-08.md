@@ -15,6 +15,8 @@ The thread is that of the system. Why has no scheduler: the ceiling stays that o
 
 > `c.send(v)` returns `error`. A full queue blocks. `nil` means `v` entered. `c.receive()` returns `(T, error)`. An empty queue blocks.
 
+> The element of a channel is an `int`, a `bool`, a `u8`, a `chan`, an `entree`, a `sortie`, or a struct whose every field is in this list. Another element — a `string`, an `error`, a slice, a map, a pointer or an interface — is `not in this version`. The send copies an `int`, a `bool` or a `u8`. It moves a guard. A struct is handled field by field.
+
 > `p := freeze(x)` moves `x`. `freeze` marks the storage. A write that reaches this storage is `freeze`.
 
 > `arena shared name { }` dies at the brace, after waiting for the threads launched inside. `name.make` and `name.append` stay on the thread that opened the block.

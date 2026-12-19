@@ -2,7 +2,7 @@
 title: "Outils"
 weight: 45
 status: "published"
-description: "Le parseur, le serveur de langage, la grammaire tree-sitter et l'extension VS Code."
+description: "Les commandes why, le parseur, le serveur de langage, la grammaire tree-sitter et l'extension VS Code."
 ---
 
 # Outils
@@ -10,6 +10,54 @@ description: "Le parseur, le serveur de langage, la grammaire tree-sitter et l'e
 Le parseur est écrit à la main, en descente récursive. Il n'y a pas de générateur, et tree-sitter n'est pas la définition : il en dérive. L'éditeur, le serveur de langage et la grammaire tree-sitter lisent tous la même source — celle qui décide, `internal/wc`.
 
 L'ordre suit cette règle : le parseur est stable d'abord, l'outillage vient après, dérivé. Un changement de grammaire ne change pas le langage ; un changement du parseur se propage dans les trois.
+
+## Les commandes
+
+`why` porte sept commandes. L'usage, tel qu'il se rend :
+
+```
+usage: why build [--externs] [répertoire]
+       why check [répertoire]
+       why run [--externs] [répertoire] [--] [arguments]
+       why run monde.oo
+       why play [ip:port]
+       why defi [ip:port]
+       why version
+```
+
+| Commande | Effet |
+|---|---|
+| `why build [répertoire]` | Émet le C, appelle `cc`, écrit le `.wo` dans le répertoire |
+| `why check [répertoire]` | Vérifie les `.wc` ; n'émet pas de C, n'appelle pas `cc`, n'écrit pas de `.wo` |
+| `why run [répertoire] [--] [arguments]` | Ce `why build`, puis lance le `.wo`. Le code de sortie est le sien |
+| `why run monde.oo` | Lance le `.wo` déjà écrit et lui passe le document. Ne compile pas |
+| `why play [ip:port]` | Le tour, sur `127.0.0.1:8742` |
+| `why defi [ip:port]` | Les défis, sur `127.0.0.1:8743` |
+| `why version` | La version injectée au build, ou `dev` |
+
+Le répertoire absent est `.`. Une commande inconnue, ou un argument de trop, rend l'usage et le code `2`. La surface est écrite dans `cmd.md` du dépôt ; `why.md` §10 nomme le produit, et `why.md` gagne.
+
+### `--externs`
+
+`why build --externs` et `why run --externs` écrivent les prototypes des `extern` du paquet dans un en-tête pré-inclué devant chaque compilation de sidecar. Un sidecar dont la définition contredit la signature Why échoue alors sur `conflicting types` ; sans le mot, il se compile seul et la divergence passe.
+
+Le mot est opt-in et ne porte que sur les sidecars : le `unit.c` émis appelle depuis la même source. `why check` n'appelle pas `cc`, il ne peut pas porter le mot — l'en-tête se comparisonne par le C. `--` met fin au mot : ce qui suit appartient au programme.
+
+### `why play`
+
+Le tour. Chaque page est un fragment avec un `main` : un titre, une leçon, le fragment. La leçon et la page ont une version française et une version anglaise, et `why play` suit la langue de la page. Les pages sont classées : Base, Tranches, Maps, Objets, Arène, Canaux, Garde, Pile, Génériques, Erreurs, Import, Étranger, Réseau. Elles sont compilées.
+
+Le fragment est seul : il n'y a pas de répertoire à importer. Le seul paquet visible est le paquet fixe `lib`, qui lit le fichier `data` du dossier de l'épreuve sans autre chemin. Deux compilations courent en même temps, au plus ; la troisième qui arrive pendant qu'elles tournent reçoit `trop de compilations` et le code HTTP `429`. Un fragment au-delà de 32 Kio est `fragment trop long`, code `413`.
+
+### `why defi`
+
+Le jeu. Un niveau à la fois : l'objectif, les indices, l'épreuve fixée côté serveur, et le corps à écrire — et pour les défis du mur, un second éditeur pour le shim C. **Jouer** compile, lance et affiche le code de sortie. **Révéler** donne la référence. **Repartir** remet le squelette. Bilingue FR/EN.
+
+Les quatorze défis sont dans `defi/`, en trois gestes : `pur/`, `mur/` et `paquet/`. Comme `why play` : deux compilations en même temps, au plus, puis `trop de compilations` et le code `429`. Un fragment au-delà de 64 Kio est `fragment trop long`, code `413`.
+
+### `why version`
+
+Rend `why <version> (<os>/<arch>)` sur la sortie standard, et rien d'autre. La version vient de `git describe --tags --always --dirty` au moment du build, injectée par `-ldflags "-X main.version=…"`. Un build ordinaire, sans injection, rend `dev`.
 
 ## Le parseur
 
@@ -32,8 +80,8 @@ Le serveur lit `WHY_DIR` pour le répertoire du paquet ; sans lui, c'est le rép
 
 Le paquet `tree-sitter-why` décrit la même grammaire pour les éditeurs qui l'entendent. Le contrat est double :
 
-- **88 fichiers** `testdata/**/*.wc` se parsent sans nœud `ERROR` ;
-- **60 tests** de corpus dans `test/corpus/`, tous passés.
+- **106 fichiers** `testdata/**/*.wc` se parsent sans nœud `ERROR` ;
+- **59 tests** de corpus dans `test/corpus/`, tous passés.
 
 ```sh
 npx --no-install tree-sitter test

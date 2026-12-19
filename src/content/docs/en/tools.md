@@ -2,7 +2,7 @@
 title: "Tools"
 weight: 45
 status: "published"
-description: "The parser, the language server, the tree-sitter grammar and the VS Code extension."
+description: "The why commands, the parser, the language server, the tree-sitter grammar and the VS Code extension."
 ---
 
 # Tools
@@ -10,6 +10,54 @@ description: "The parser, the language server, the tree-sitter grammar and the V
 The parser is written by hand, recursive descent. There is no generator, and tree-sitter is not the definition: it derives from it. The editor, the language server and the tree-sitter grammar all read the same source — the one that decides, `internal/wc`.
 
 The order follows that rule: the parser is stable first, the tooling comes after, derived. A grammar change does not change the language; a parser change spreads through all three.
+
+## The commands
+
+`why` carries seven commands. The usage, as it renders:
+
+```
+usage: why build [--externs] [répertoire]
+       why check [répertoire]
+       why run [--externs] [répertoire] [--] [arguments]
+       why run monde.oo
+       why play [ip:port]
+       why defi [ip:port]
+       why version
+```
+
+| Command | Effect |
+|---|---|
+| `why build [directory]` | Emits the C, calls `cc`, writes the `.wo` into the directory |
+| `why check [directory]` | Checks the `.wc`; emits no C, calls no `cc`, writes no `.wo` |
+| `why run [directory] [--] [arguments]` | That `why build`, then runs the `.wo`. The exit code is its own |
+| `why run monde.oo` | Runs the `.wo` already written and passes the document. Does not compile |
+| `why play [ip:port]` | The tour, on `127.0.0.1:8742` |
+| `why defi [ip:port]` | The challenges, on `127.0.0.1:8743` |
+| `why version` | The version injected at build, or `dev` |
+
+The directory that is absent is `.`. An unknown command, or one argument too many, renders the usage and the code `2`. The surface is written in `cmd.md` of the repository; `why.md` §10 names the product, and `why.md` wins. The usage block above is the literal output of the command; the command does not translate it.
+
+### `--externs`
+
+`why build --externs` and `why run --externs` write the prototypes of the package's `extern` into a header pre-included before every sidecar compilation. A sidecar whose definition contradicts the Why signature then fails on `conflicting types`; without the word it compiles alone and the divergence passes.
+
+The word is opt-in and covers the sidecars only: the emitted `unit.c` calls from the same source. `why check` calls no `cc`, so it cannot carry the word — the header is compared by the C. `--` ends the word: what follows belongs to the program.
+
+### `why play`
+
+The tour. Each page is a fragment with a `main`: a title, a lesson, the fragment. The lesson and the page have a French and an English version, and `why play` follows the language of the page. The pages are grouped: Base, Tranches, Maps, Objets, Arène, Canaux, Garde, Pile, Génériques, Erreurs, Import, Étranger, Réseau. They compile.
+
+The fragment stands alone: there is no directory to import. The only visible package is the fixed package `lib`, which reads the `data` file of the trial's folder and no other path. Two compilations run at once, at most; the third that arrives while they run receives `trop de compilations` and the HTTP code `429`. A fragment past 32 KiB is `fragment trop long`, code `413`.
+
+### `why defi`
+
+The game. One level at a time: the goal, the hints, the trial fixed on the server, and the body to write — and for the wall challenges, a second editor for the C shim. **Jouer** compiles, runs and shows the exit code. **Révéler** gives the reference. **Repartir** puts the skeleton back. Bilingual FR/EN.
+
+The fourteen challenges are in `defi/`, in three gestures: `pur/`, `mur/` and `paquet/`. As with `why play`: two compilations at once, at most, then `trop de compilations` and the code `429`. A fragment past 64 KiB is `fragment trop long`, code `413`.
+
+### `why version`
+
+Renders `why <version> (<os>/<arch>)` on the standard output, and nothing else. The version comes from `git describe --tags --always --dirty` at build time, injected by `-ldflags "-X main.version=…"`. An ordinary build, without injection, renders `dev`.
 
 ## The parser
 
@@ -32,8 +80,8 @@ The server reads `WHY_DIR` for the package directory; without it, that is the cu
 
 The `tree-sitter-why` package describes the same grammar for editors that listen to it. The contract is twofold:
 
-- **88 files** under `testdata/**/*.wc` parse without an `ERROR` node;
-- **60 tests** in the `test/corpus/` corpus, all passing.
+- **106 files** under `testdata/**/*.wc` parse without an `ERROR` node;
+- **59 tests** in the `test/corpus/` corpus, all passing.
 
 ```sh
 npx --no-install tree-sitter test
