@@ -19,11 +19,14 @@ les chapitres de référence n'en portent aucun. Les essais portent leur
 description, lue ici et non dans le dépôt.
 
 Un lien vers un .md devient le slug de la page du site :
-    c-paquet.md        -> c-paquet
-    ../c-paquet.md     -> c-paquet
-    07-concurrence.md  -> ref-07-concurrence
+    c-paquet.md                        -> c-paquet
+    ../c-paquet.md                     -> c-paquet
+    07-concurrence.md                  -> ref-07-concurrence
+    2026-12-moteur-cle-valeur-why-rust.md -> moteur-cle-valeur-why-rust
 Un crochet qui n'est pas un lien est laissé tel quel : chan[T](n) et
 Pile[int](0) ne visent aucun .md.
+Un lien qui remonte deux fois sort du dépôt et reste écrit tel quel :
+    ../../f4kvs-why/README.md          -> ../../f4kvs-why/README.md
 
 Le dépôt Why est un frère de ce site, pas un enfant : ROOT est donc nommé.
 
@@ -52,6 +55,11 @@ FR = DOCS / "fr"
 
 LINK = re.compile(r"\]\(([^)]+\.md)\)")
 NUM = re.compile(r"^(\d\d)-")
+DATE = re.compile(r"^\d{4}-\d{2}-")
+# Un lien qui remonte deux fois sort du dépôt : il nomme un fichier d'un dépôt
+# frère, pas une page d'ici. Il reste tel quel — le transformér en slug ferait
+# un lien mort nommé « README ».
+OUT = re.compile(r"(?:^|/)(?:\.\./){2,}")
 H1 = re.compile(r"^# (.+)$", re.MULTILINE)
 
 # Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt. Statut vide :
@@ -92,6 +100,45 @@ BLOG = (
            ROOT / "blog" / "2025-12-anatomie-serveur-resp-why-en.md",
            "A clone of the Redis protocol in Why, face to face with Redis 7.0.15, and a "
            "TCP trap — Nagle — that had nothing to do with the language.", "published"),
+    Source("fr", "moteur-cle-valeur-why-rust.md", "", 54,
+           ROOT / "blog" / "2026-12-moteur-cle-valeur-why-rust.md",
+           "Un moteur à clés de octets en Why contre le même moteur en Rust : 2 222 lignes "
+           "contre 26 883, et une horloge de harnais qui ne rendait que deux nombres.",
+           "published"),
+    Source("en", "moteur-cle-valeur-why-rust.md", "", 54,
+           ROOT / "blog" / "2026-12-moteur-cle-valeur-why-rust-en.md",
+           "A byte-key engine in Why against the same engine in Rust: 2,222 lines against "
+           "26,883, and a harness clock that gave back only two numbers.", "published"),
+    Source("fr", "balayage-un-pread-par-run.md", "", 54,
+           ROOT / "blog" / "2026-12-balayage-un-pread-par-run.md",
+           "Un balayage de plage rendu en une lecture par run, et la mesure complète des "
+           "deux moteurs — Why et Rust — avec la méthode qui la rend reproductible.",
+           "published"),
+    Source("en", "balayage-un-pread-par-run.md", "", 54,
+           ROOT / "blog" / "2026-12-balayage-un-pread-par-run-en.md",
+           "A range scan made into one read per run, and the full measurement of both "
+           "engines — Why and Rust — with the method that makes it reproducible.",
+           "published"),
+    Source("fr", "nmcd-why-go.md", "", 54,
+           ROOT / "blog" / "2026-12-nmcd-why-go.md",
+           "Le démon nmcd de mediacataloger réécrit en Why : le même corpus, le même HTTP, "
+           "soixante-dix-sept fois plus léger que le binaire Go — et quatorze mille "
+           "kilooctets de mémoire vive par listage.", "published"),
+    Source("en", "nmcd-why-go.md", "", 54,
+           ROOT / "blog" / "2026-12-nmcd-why-go-en.md",
+           "The nmcd daemon of mediacataloger rewritten in Why: the same corpus, the same "
+           "HTTP, seventy-seven times lighter than the Go binary — and fourteen thousand "
+           "kilobytes of memory per listing.", "published"),
+    Source("fr", "rapport-port-f4kvs-nmcd.md", "", 54,
+           ROOT / "blog" / "2026-12-rapport-port-f4kvs-nmcd.md",
+           "Les deux ports en Why face à leurs originals, en une table : le source, la "
+           "performance, les binaires, puis ce que la mesure ne permet pas de lire.",
+           "published"),
+    Source("en", "rapport-port-f4kvs-nmcd.md", "", 54,
+           ROOT / "blog" / "2026-12-rapport-port-f4kvs-nmcd-en.md",
+           "The two ports in Why against their originals, in one table: the source, the "
+           "performance, the binaries, then what the measurement does not let one read.",
+           "published"),
 )
 
 # Les chapitres de référence portent 100 + le numéro de la section de why.md.
@@ -124,7 +171,7 @@ def slug(target: str) -> str:
     name = target.rsplit("/", 1)[-1]
     if NUM.match(name):
         return "ref-" + name[:-3]
-    return name[:-3]
+    return DATE.sub("", name[:-3])
 
 
 def page(src: Source, body: str) -> str:
@@ -166,7 +213,8 @@ def main() -> None:
     allsrc = sources()
 
     for src in allsrc:
-        body = LINK.sub(lambda m: "](" + slug(m.group(1)) + ")",
+        body = LINK.sub(lambda m: m.group(0) if OUT.search(m.group(1))
+                        else "](" + slug(m.group(1)) + ")",
                         src.src.read_text(encoding="utf-8"))
         text = page(src, body)
         dst = DOCS / src.locale / src.name

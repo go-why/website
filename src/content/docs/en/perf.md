@@ -16,7 +16,7 @@ This is the same state as in the paper. Four questions:
 
 | Question | Observation |
 |---|---|
-| Does the verifier reject forbidden stores? | **79 regression programs** pass, expected rejections included. |
+| Does the verifier reject forbidden stores? | **90 program directories** pass, expected rejections included. |
 | Is the emitted C at the level of C? | **Median Why/C ≈ 1.02** across 46 integer compute kernels; notable gap on the associative-table update (**×5.39**). |
 | What does a per-region allocation cycle cost? | **1.33×** vs `malloc`/`free` for a 4 KiB batch pooled; **1.4 to 1.9×** for 64 KiB freed; peak memory close to C. |
 | Do real programs compile? | A file server and a TLS client/server compile and return the expected code. |
@@ -25,7 +25,7 @@ There is not yet a **proof of (E)**: safety is covered by the test suite, not by
 
 ## The allocator, first work item
 
-The runtime environment fits in a **934-line** header: cursor-advancing allocation, **4096-byte** blocks recycled in a thread-local pool, a pool of `min(cpus, 8)` worker threads, and bounded channels. At the close of a block, the emitted code closes the channels, awaits the tasks, runs the `defer`s, frees the guards, then calls `why_arena_free`.
+The runtime environment fits in a **1,005-line** header: cursor-advancing allocation, **4096-byte** blocks recycled in a thread-local pool, a pool of `min(cpus, 8)` worker threads, and bounded channels. At the close of a block, the emitted code closes the channels, awaits the tasks, runs the `defer`s, frees the guards, then calls `why_arena_free`.
 
 The per-region allocation cycle still costs between **1.33×** (4 KiB pooled) and **1.4–1.9×** (64 KiB freed) vs `malloc`/`free`. This is the first optimization work item flagged by the measurements.
 

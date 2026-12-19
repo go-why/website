@@ -16,7 +16,7 @@ C'est le même état que dans l'article. Quatre questions :
 
 | Question | Observation |
 |---|---|
-| Le vérificateur refuse-t-il les stockages interdits ? | **79 programmes de non-régression** passent, rejets attendus compris. |
+| Le vérificateur refuse-t-il les stockages interdits ? | **90 répertoires de programmes** passent, rejets attendus compris. |
 | Le C émis est-il au niveau du C ? | **Médiane Why/C ≈ 1,02** sur 46 noyaux de calcul entier ; écart notable sur la mise à jour de table associative (**×5,39**). |
 | Que coûte un cycle d'allocation par région ? | **1,33×** face à `malloc`/`free` pour un lot de 4 Ko mis en pool ; **1,4 à 1,9×** pour 64 Ko libérés ; pic mémoire proche du C. |
 | Des programmes réels compilent-ils ? | Un serveur de fichiers et un client/serveur TLS compilent et renvoient le code attendu. |
@@ -25,7 +25,7 @@ Il n'existe pas encore de **preuve de (E)** : la sûreté est couverte par la su
 
 ## L'allocateur, un écart de design
 
-L'environnement d'exécution tient dans un en-tête de **934 lignes** : allocation par avancement de curseur, blocs de **4096 octets** recyclés dans un pool local au thread, pool de `min(cpus, 8)` threads de travail et canaux bornés. À la sortie d'un bloc, le code émis ferme les canaux, attend les tâches, exécute les `defer`, libère les gardes, puis appelle `why_arena_free`.
+L'environnement d'exécution tient dans un en-tête de **1 005 lignes** : allocation par avancement de curseur, blocs de **4096 octets** recyclés dans un pool local au thread, pool de `min(cpus, 8)` threads de travail et canaux bornés. À la sortie d'un bloc, le code émis ferme les canaux, attend les tâches, exécute les `defer`, libère les gardes, puis appelle `why_arena_free`.
 
 Le cycle d'allocation par région coûte encore entre **1,33×** (4 Ko mis en pool) et **1,4–1,9×** (64 Ko libérés) face à `malloc`/`free`. C'est un écart inhérent au design — span contigu, sans champ capacité — et non un chantier ouvert : les pistes d'optimisation essayées régressent ou cassent le contrat, et le seul levier restant, un champ capacité dans `why_slice`, est un choix de design refusé.
 
