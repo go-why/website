@@ -15,10 +15,10 @@ Les trois articles qui racontent le port au fil de l'eau restent la narration : 
 
 | | chaîne 1 | chaîne 2 |
 |---|---|---|
-| port | [`f4kvs-why`](../../f4kvs-why/README.md) | [`nmcd-why`](../../nmcd-why/README.md) |
-| original | [`rust/f4kvs-lsm`](../../rust/f4kvs-lsm) | [`mediacataloger`](../../mediacataloger) |
+| port | `f4kvs-why` | `nmcd-why` |
+| original | `rust/f4kvs-lsm` | `mediacataloger` |
 | nature | moteur LSM : WAL, runs triés, filtre de Bloom, vidage, compaction, reprise | démon HTTP : schéma de clés, boutique, six familles, routeur, jeton, socket, API |
-| écarts | [`f4kvs-why/ECARTS.md`](../../f4kvs-why/ECARTS.md), 688 lignes | [`nmcd-why/ECARTS.md`](../../nmcd-why/ECARTS.md), 1 077 lignes |
+| écarts | `f4kvs-why/ECARTS.md`, 688 lignes | `nmcd-why/ECARTS.md`, 1 077 lignes |
 | épreuves | douze à 42 | onze à 42 |
 
 La seconde chaîne s'appuie sur la première : `nmcd-why` pose son démon sur le moteur à clés de octets de `f4kvs-why`, `moteurcles`. Les deux comparisons sont donc enchaînées — le démon est mesuré contre le Go, le moteur qui le porte contre le Rust.
@@ -36,7 +36,7 @@ La seconde chaîne s'appuie sur la première : `nmcd-why` pose son démon sur le
 | épreuves | **6 558** lignes `.wc`, douze épreuves | — |
 | harnais de mesure | `comparaison/charge.wc` | `comparaison/rust` 972 lignes |
 
-Le ratio se lit à peu près de deux façons, et les deux se donnent : **5 773 contre 28 383**, soit 1:4,9 en `.wc` contre `.rs` ; **6 474 contre 28 383** une fois le shim C de 701 lignes ajouté, soit 1:4,4. Le [`README.md` de `f4kvs-why`](../../f4kvs-why/README.md) rend 6 474 pour la production et 29 077 pour le Rust, ce dernier incluant `f4kvs-bench` (1 220 lignes) — le harnais de mesure, pas le moteur, sans vis-à-vis côté Why.
+Le ratio se lit à peu près de deux façons, et les deux se donnent : **5 773 contre 28 383**, soit 1:4,9 en `.wc` contre `.rs` ; **6 474 contre 28 383** une fois le shim C de 701 lignes ajouté, soit 1:4,4. Le `README.md` de `f4kvs-why` rend 6 474 pour la production et 29 077 pour le Rust, ce dernier incluant `f4kvs-bench` (1 220 lignes) — le harnais de mesure, pas le moteur, sans vis-à-vis côté Why.
 
 Deux réserves sur ce ratio. Le tri des octets et l'échappement JSON viennent des 701 lignes de C, pas de Why : ce n'est pas du porté au sens où le reste l'est. Et le Rust compte `src`, `examples` et `benches` dans ses 21 857 de `f4kvs-lsm` ; le tableau ci-dessus ne rend que `src`, 21 163.
 
@@ -227,4 +227,4 @@ cd "$HOME/work/dev/nmcd-why/comparaison" && \
   FILS="1 4 16 64" gtimeout 2400 bash comparer.sh > out/mesure.txt 2>&1
 ```
 
-Le compilateur est dans [`why`](README) ; chaque `verif.sh` le désigne par `WHYREPO`. Les chiffres de ce rapport viennent de `f4kvs-why/comparaison/out/` et de `nmcd-why/comparaison/out/mesure.txt` à la révision courante des trois dépôts.
+Le compilateur est dans `why` ; chaque `verif.sh` le désigne par `WHYREPO`. Les chiffres de ce rapport viennent de `f4kvs-why/comparaison/out/` et de `nmcd-why/comparaison/out/mesure.txt` à la révision courante des trois dépôts.

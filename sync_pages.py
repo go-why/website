@@ -60,6 +60,11 @@ DATE = re.compile(r"^\d{4}-\d{2}-")
 # frère, pas une page d'ici. Il reste tel quel — le transformér en slug ferait
 # un lien mort nommé « README ».
 OUT = re.compile(r"(?:^|/)(?:\.\./){2,}")
+# Un lien vers un dépôt frère privé meurt ici : le dépôt frère répond 404 en
+# anonyme. Il reste en texte nu dans le billet, et sa cible part en commentaire.
+# Le commentaire est lu de l'auteur, pas du lecteur : il vit dans le dépôt
+# privé et ne franchit pas jusqu'au HTML public.
+NOTE = re.compile(r"[ \t]*<!--.*?-->", re.DOTALL)
 H1 = re.compile(r"^# (.+)$", re.MULTILINE)
 
 # Une page dérivée. Titre vide : lu dans le H1 du fichier du dépôt. Statut vide :
@@ -215,7 +220,7 @@ def main() -> None:
     for src in allsrc:
         body = LINK.sub(lambda m: m.group(0) if OUT.search(m.group(1))
                         else "](" + slug(m.group(1)) + ")",
-                        src.src.read_text(encoding="utf-8"))
+                        NOTE.sub("", src.src.read_text(encoding="utf-8")))
         text = page(src, body)
         dst = DOCS / src.locale / src.name
         if dst.is_file() and dst.read_text(encoding="utf-8") == text:
