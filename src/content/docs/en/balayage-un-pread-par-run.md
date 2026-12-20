@@ -1,6 +1,6 @@
 ---
 title: "352,741 against 79,743 nanoseconds: a range scan in Why, one read per run, and the full measurement of both engines"
-weight: 54
+weight: 58
 status: "published"
 description: "A range scan made into one read per run, and the full measurement of both engines — Why and Rust — with the method that makes it reproducible."
 ---

@@ -81,12 +81,15 @@ INDEX = (
 
 # Les essais : écrits dans paper/ du dépôt, en deux langues, même structure.
 # Le titre vient de leur H1 ; la description n'y figure pas, elle est d'ici.
+# L'essai suit la Complexité (15) et précède la Référence (20) : il parle du
+# langage, pas d'une mesure. Il se lit après « pourquoi le fichier est petit »,
+# avant « comment le langage s'écrit ».
 ESSAYS = (
-    Source("fr", "pike.md", "", 55,
+    Source("fr", "pike.md", "", 17,
            ROOT / "paper" / "article-pike-thompson-why-fr.md",
            "Les cinq règles de Rob Pike mesurées sur un vrai compilateur : Why les tient, "
            "et le fichier central a quand même grossi.", "published"),
-    Source("en", "pike.md", "", 55,
+    Source("en", "pike.md", "", 17,
            ROOT / "paper" / "article-pike-thompson-why.md",
            "Rob Pike's five rules measured against a real compiler: Why keeps them, and "
            "the central file still grew.", "published"),
@@ -96,6 +99,11 @@ ESSAYS = (
 # deux côtés — la bascule de langue les trouve. Le nom de page ne porte pas
 # la date du fichier : le préfixe « 20- » de « 2025-12-… » heurterait le
 # regex des chapitres de référence.
+#
+# L'ordre de la page « Articles » est un ordre de lecture : la documentation
+# d'abord (10 à 50), puis la série dans l'ordre qu'elle déclare elle-même — le
+# moteur, le balayage, le démon, puis le rapport qui synthétise les deux ports.
+# Un cran de 2 entre deux billets : on en descend un sans renuméroter la série.
 BLOG = (
     Source("fr", "anatomie-serveur-resp.md", "", 54,
            ROOT / "blog" / "2025-12-anatomie-serveur-resp-why.md",
@@ -105,41 +113,41 @@ BLOG = (
            ROOT / "blog" / "2025-12-anatomie-serveur-resp-why-en.md",
            "A clone of the Redis protocol in Why, face to face with Redis 7.0.15, and a "
            "TCP trap — Nagle — that had nothing to do with the language.", "published"),
-    Source("fr", "moteur-cle-valeur-why-rust.md", "", 54,
+    Source("fr", "moteur-cle-valeur-why-rust.md", "", 56,
            ROOT / "blog" / "2026-12-moteur-cle-valeur-why-rust.md",
            "Un moteur à clés de octets en Why contre le même moteur en Rust : 2 222 lignes "
            "contre 26 883, et une horloge de harnais qui ne rendait que deux nombres.",
            "published"),
-    Source("en", "moteur-cle-valeur-why-rust.md", "", 54,
+    Source("en", "moteur-cle-valeur-why-rust.md", "", 56,
            ROOT / "blog" / "2026-12-moteur-cle-valeur-why-rust-en.md",
            "A byte-key engine in Why against the same engine in Rust: 2,222 lines against "
            "26,883, and a harness clock that gave back only two numbers.", "published"),
-    Source("fr", "balayage-un-pread-par-run.md", "", 54,
+    Source("fr", "balayage-un-pread-par-run.md", "", 58,
            ROOT / "blog" / "2026-12-balayage-un-pread-par-run.md",
            "Un balayage de plage rendu en une lecture par run, et la mesure complète des "
            "deux moteurs — Why et Rust — avec la méthode qui la rend reproductible.",
            "published"),
-    Source("en", "balayage-un-pread-par-run.md", "", 54,
+    Source("en", "balayage-un-pread-par-run.md", "", 58,
            ROOT / "blog" / "2026-12-balayage-un-pread-par-run-en.md",
            "A range scan made into one read per run, and the full measurement of both "
            "engines — Why and Rust — with the method that makes it reproducible.",
            "published"),
-    Source("fr", "nmcd-why-go.md", "", 54,
+    Source("fr", "nmcd-why-go.md", "", 60,
            ROOT / "blog" / "2026-12-nmcd-why-go.md",
            "Le démon nmcd de mediacataloger réécrit en Why : le même corpus, le même HTTP, "
            "soixante-dix-sept fois plus léger que le binaire Go — et quatorze mille "
            "kilooctets de mémoire vive par listage.", "published"),
-    Source("en", "nmcd-why-go.md", "", 54,
+    Source("en", "nmcd-why-go.md", "", 60,
            ROOT / "blog" / "2026-12-nmcd-why-go-en.md",
            "The nmcd daemon of mediacataloger rewritten in Why: the same corpus, the same "
            "HTTP, seventy-seven times lighter than the Go binary — and fourteen thousand "
            "kilobytes of memory per listing.", "published"),
-    Source("fr", "rapport-port-f4kvs-nmcd.md", "", 54,
+    Source("fr", "rapport-port-f4kvs-nmcd.md", "", 62,
            ROOT / "blog" / "2026-12-rapport-port-f4kvs-nmcd.md",
            "Les deux ports en Why face à leurs originals, en une table : le source, la "
            "performance, les binaires, puis ce que la mesure ne permet pas de lire.",
            "published"),
-    Source("en", "rapport-port-f4kvs-nmcd.md", "", 54,
+    Source("en", "rapport-port-f4kvs-nmcd.md", "", 62,
            ROOT / "blog" / "2026-12-rapport-port-f4kvs-nmcd-en.md",
            "The two ports in Why against their originals, in one table: the source, the "
            "performance, the binaries, then what the measurement does not let one read.",
@@ -156,8 +164,9 @@ REF = 100
 
 # Le journal des versions. Le dépôt n'en tient qu'un, en français : la page
 # anglaise n'existe pas, la bascule de langue retombe sur /en/.
+# Il ferme la liste — on le consulte, on ne le lit pas. Le cran 64 reste libre.
 JOURNAL = (
-    Source("fr", "changelog.md", "", 52, ROOT / "CHANGELOG.md",
+    Source("fr", "changelog.md", "", 66, ROOT / "CHANGELOG.md",
            "Les versions de Why, ce qui a changé dans chacune.", "published"),
 )
 

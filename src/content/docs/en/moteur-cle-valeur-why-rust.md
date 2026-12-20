@@ -1,6 +1,6 @@
 ---
 title: "534 nanoseconds against 513: a key-value engine in Why against the same engine in Rust, and the clock that lied"
-weight: 54
+weight: 56
 status: "published"
 description: "A byte-key engine in Why against the same engine in Rust: 2,222 lines against 26,883, and a harness clock that gave back only two numbers."
 ---

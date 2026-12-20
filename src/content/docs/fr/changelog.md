@@ -1,6 +1,6 @@
 ---
 title: "Changelog"
-weight: 52
+weight: 66
 status: "published"
 description: "Les versions de Why, ce qui a changé dans chacune."
 ---

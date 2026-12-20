@@ -1,6 +1,6 @@
 ---
 title: "534 nanosecondes contre 513 : un moteur clé-valeur en Why face au même moteur en Rust, et l'horloge qui mentait"
-weight: 54
+weight: 56
 status: "published"
 description: "Un moteur à clés de octets en Why contre le même moteur en Rust : 2 222 lignes contre 26 883, et une horloge de harnais qui ne rendait que deux nombres."
 ---

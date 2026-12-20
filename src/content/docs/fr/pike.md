@@ -1,6 +1,6 @@
 ---
 title: "Plus simple, pas plus court"
-weight: 55
+weight: 17
 status: "published"
 description: "Les cinq règles de Rob Pike mesurées sur un vrai compilateur : Why les tient, et le fichier central a quand même grossi."
 ---

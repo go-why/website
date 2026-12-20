@@ -1,6 +1,6 @@
 ---
 title: "Rapport : deux ports en Why face à leurs originals — `f4kvs-lsm` en Rust, `nmcd` en Go"
-weight: 54
+weight: 62
 status: "published"
 description: "Les deux ports en Why face à leurs originals, en une table : le source, la performance, les binaires, puis ce que la mesure ne permet pas de lire."
 ---
@@ -227,4 +227,4 @@ cd "$HOME/work/dev/nmcd-why/comparaison" && \
   FILS="1 4 16 64" gtimeout 2400 bash comparer.sh > out/mesure.txt 2>&1
 ```
 
-Le compilateur est dans `why` ; chaque `verif.sh` le désigne par `WHYREPO`. Les chiffres de ce rapport viennent de `f4kvs-why/comparaison/out/` et de `nmcd-why/comparaison/out/mesure.txt` à la révision courante des trois dépôts.
+Le compilateur est dans [Why](https://why.noematic.eu/fr/) ; chaque `verif.sh` le désigne par `WHYREPO`. Les chiffres de ce rapport viennent de `f4kvs-why/comparaison/out/` et de `nmcd-why/comparaison/out/mesure.txt` à la révision courante des trois dépôts.

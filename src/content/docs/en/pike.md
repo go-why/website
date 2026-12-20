@@ -1,6 +1,6 @@
 ---
 title: "Simpler, not shorter"
-weight: 55
+weight: 17
 status: "published"
 description: "Rob Pike's five rules measured against a real compiler: Why keeps them, and the central file still grew."
 ---

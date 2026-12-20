@@ -1,6 +1,6 @@
 ---
 title: "284 888 octets contre 33 726 914 : le démon nmcd en Why face au même démon en Go, et la mémoire qui ne se rend pas"
-weight: 54
+weight: 60
 status: "published"
 description: "Le démon nmcd de mediacataloger réécrit en Why : le même corpus, le même HTTP, soixante-dix-sept fois plus léger que le binaire Go — et quatorze mille kilooctets de mémoire vive par listage."
 ---

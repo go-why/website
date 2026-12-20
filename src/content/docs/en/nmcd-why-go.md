@@ -1,6 +1,6 @@
 ---
 title: "284,888 bytes against 33,726,914: the nmcd daemon in Why against the same daemon in Go, and the memory that is not returned"
-weight: 54
+weight: 60
 status: "published"
 description: "The nmcd daemon of mediacataloger rewritten in Why: the same corpus, the same HTTP, seventy-seven times lighter than the Go binary — and fourteen thousand kilobytes of memory per listing."
 ---
