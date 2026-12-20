@@ -13,8 +13,12 @@ Usage :
     python3 sync_binaries.py
 
 La racine du dépôt why se lit dans WHY_ROOT, puis dans le voisin <parent>/why,
-puis dans le parent. C'est elle qui porte build-all.sh, dist/, et le git que
-`why version` doit décrire.
+puis dans le parent. C'est elle qui porte build-all.sh et dist/.
+
+La version du manifeste est lue dans le binaire, pas dans le git du dépôt :
+`git describe` décrit l'arbre de travail, `why version` décrit le binaire.
+Un binaire qui se décrit `-dirty` vient d'un arbre non commité et ne part
+pas sur le site — ce script s'arrête plutôt que de publier les deux.
 
 Deux modes :
   • dist/ présent → (re)zippe les binaires frais et réécrit le manifeste (dev local).
@@ -28,6 +32,7 @@ fichier obsolète ne subsiste.
 import hashlib
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -70,15 +75,59 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def version() -> str:
-    try:
-        out = subprocess.check_output(
-            ["git", "describe", "--tags", "--always", "--dirty"],
-            cwd=ROOT, stderr=subprocess.DEVNULL, text=True,
-        )
-        return out.strip()
-    except Exception:
-        return "dev"
+# platform.system() et platform.machine() portent d'autres noms que ceux de
+# build-all.sh : Darwin, arm64, x86_64.
+OS_OF = {"Darwin": "darwin", "Linux": "linux", "Windows": "windows"}
+ARCH_OF = {"arm64": "arm64", "aarch64": "arm64", "x86_64": "amd64", "AMD64": "amd64"}
+
+
+def host_binaries(matched: list) -> list:
+    """Les binaires de dist/ que cette machine peut exécuter."""
+    os_, arch = OS_OF.get(platform.system()), ARCH_OF.get(platform.machine())
+    if not os_ or not arch:
+        return []
+    want = f"why-{os_}-{arch}"
+    return [p for p in matched if p.name == want]
+
+
+def version(matched: list) -> str:
+    """La version que le binaire rend de lui-même.
+
+    `git describe` décrit le dépôt : il bouge dès qu'un fichier change, quand
+    le binaire garde la révision de son build. Les deux se contredisaient sur
+    la page de téléchargement. Le manifeste rend donc ce que le binaire rend.
+
+    Un `-dirty` dans cette réponse vient d'un arbre non commité au moment du
+    build-all.sh. Le binaire est alors un artefact de travail, pas un produit :
+    on s'arrête au lieu de le publier.
+    """
+    host = host_binaries(matched)
+    for path in host:
+        try:
+            out = subprocess.check_output([str(path), "version"], text=True,
+                                          stderr=subprocess.DEVNULL, timeout=30)
+        except Exception:
+            continue
+        stamp = out.strip()
+        if not stamp:
+            continue
+        if "dirty" in stamp:
+            raise SystemExit(
+                f"✗ {path.name} se décrit {stamp}\n"
+                f"  L'arbre {ROOT} n'était pas commité quand ./build-all.sh a tourné.\n"
+                f"  Un binaire `-dirty` est un artefact de travail, il ne part pas sur le site.\n"
+                f"  Committez dans {ROOT}, relancez ./build-all.sh, puis relancez ici."
+            )
+        # `why v0.1.2-7-g8ec4379 (darwin/arm64)` : le tampon est le champ du milieu.
+        fields = stamp.split()
+        return fields[1] if len(fields) >= 2 else fields[0]
+    raise SystemExit(
+        "✗ aucun binaire de dist/ n'a répondu à `version`\n"
+        + (f"  Attendu sur cette machine : {host[0].name}\n" if host else
+           f"  Cette machine n'a pas de nom dans OS_OF/ARCH_OF : "
+           f"{platform.system()} {platform.machine()}\n")
+        + "  Sans binaire exécuté, le manifeste n'aurait rien à lire."
+    )
 
 
 def make_zip(src: Path, dst: Path, arcname: str) -> None:
@@ -148,7 +197,7 @@ def main() -> None:
         })
 
     manifest = {
-        "version": version(),
+        "version": version(matched),
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "binaries": binaries,
     }
