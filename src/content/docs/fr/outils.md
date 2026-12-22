@@ -13,13 +13,14 @@ L'ordre suit cette règle : le parseur est stable d'abord, l'outillage vient apr
 
 ## Les commandes
 
-`why` porte sept commandes. L'usage, tel qu'il se rend :
+`why` porte huit commandes. L'usage, tel qu'il se rend :
 
 ```
 usage: why build [--externs] [répertoire]
        why check [répertoire]
        why run [--externs] [répertoire] [--] [arguments]
        why run monde.oo
+       why test [--list] [--junit] [répertoire] [--] [filtres]
        why play [ip:port]
        why defi [ip:port]
        why version
@@ -31,6 +32,7 @@ usage: why build [--externs] [répertoire]
 | `why check [répertoire]` | Vérifie les `.wc` ; n'émet pas de C, n'appelle pas `cc`, n'écrit pas de `.wo` |
 | `why run [répertoire] [--] [arguments]` | Ce `why build`, puis lance le `.wo`. Le code de sortie est le sien |
 | `why run monde.oo` | Lance le `.wo` déjà écrit et lui passe le document. Ne compile pas |
+| `why test [--list] [--junit] [répertoire] [--] [filtres]` | Lance les épreuves du répertoire et rend le rapport |
 | `why play [ip:port]` | Le tour, sur `127.0.0.1:8742` |
 | `why defi [ip:port]` | Les défis, sur `127.0.0.1:8743` |
 | `why version` | La version injectée au build, ou `dev` |
@@ -42,6 +44,31 @@ Le répertoire absent est `.`. Une commande inconnue, ou un argument de trop, re
 `why build --externs` et `why run --externs` écrivent les prototypes des `extern` du paquet dans un en-tête pré-inclué devant chaque compilation de sidecar. Un sidecar dont la définition contredit la signature Why échoue alors sur `conflicting types` ; sans le mot, il se compile seul et la divergence passe.
 
 Le mot est opt-in et ne porte que sur les sidecars : le `unit.c` émis appelle depuis la même source. `why check` n'appelle pas `cc`, il ne peut pas porter le mot — l'en-tête se comparisonne par le C. `--` met fin au mot : ce qui suit appartient au programme.
+
+### `why test`
+
+Les épreuves d'un répertoire. Un sous-répertoire est une épreuve quand l'un de ses `.wc` porte un `main` qui rend `42` sur le succès ; un serveur, un démon ou un outil dont le `main` rend autre chose est laissé de côté. La règle porte sur la forme, pas sur le nom du répertoire.
+
+Chaque épreuve est construite avec `--externs`, puis lancée depuis son propre répertoire, au nombre des processeurs. L'échéance est de 30 secondes : elle borne le processus lancé et ses fils, pas la compilation C. La ligne du rapport porte le nom, le code, puis le nom que la source donne à ce code par `if e == error("mot") { return n }` ; `42` se lit `ok`. Le rapport finit par le compte des échecs, puis la durée. `--list` ne nomme que les épreuves, sans rien compiler. `--junit` écrit le rapport JUnit, où le cas d'une construction qui échoue porte le diagnostic entier.
+
+```
+$ why test f4kvs-why
+sondepromesse      42  ok
+verif              42  ok
+verifcles          42  ok
+verifclesst        42  ok
+verifcleswal       42  ok
+veriffic           42  ok
+verifhttp          42  ok
+verifjson          42  ok
+verifmoteur        42  ok
+verifmoteurcles    42  ok
+verifsst           42  ok
+verifwal           42  ok
+12 épreuves : aucune échoue (0.81 s)
+```
+
+Le code de sortie de la commande est `0` quand toutes les épreuves passent, `1` sinon. L'exemple porte la sortie rendue sur le dépôt `f4kvs-why`, dans une locale `fr` ; sans elle, le compte est `12 proofs: none fail`.
 
 ### `why play`
 

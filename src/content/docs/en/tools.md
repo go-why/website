@@ -13,13 +13,14 @@ The order follows that rule: the parser is stable first, the tooling comes after
 
 ## The commands
 
-`why` carries seven commands. The usage, as it renders:
+`why` carries eight commands. The usage, as it renders:
 
 ```
-usage: why build [--externs] [répertoire]
-       why check [répertoire]
-       why run [--externs] [répertoire] [--] [arguments]
+usage: why build [--externs] [directory]
+       why check [directory]
+       why run [--externs] [directory] [--] [arguments]
        why run monde.oo
+       why test [--list] [--junit] [directory] [--] [filters]
        why play [ip:port]
        why defi [ip:port]
        why version
@@ -31,6 +32,7 @@ usage: why build [--externs] [répertoire]
 | `why check [directory]` | Checks the `.wc`; emits no C, calls no `cc`, writes no `.wo` |
 | `why run [directory] [--] [arguments]` | That `why build`, then runs the `.wo`. The exit code is its own |
 | `why run monde.oo` | Runs the `.wo` already written and passes the document. Does not compile |
+| `why test [--list] [--junit] [directory] [--] [filters]` | Runs the proofs of the directory and renders the report |
 | `why play [ip:port]` | The tour, on `127.0.0.1:8742` |
 | `why defi [ip:port]` | The challenges, on `127.0.0.1:8743` |
 | `why version` | The version injected at build, or `dev` |
@@ -42,6 +44,31 @@ The directory that is absent is `.`. An unknown command, or one argument too man
 `why build --externs` and `why run --externs` write the prototypes of the package's `extern` into a header pre-included before every sidecar compilation. A sidecar whose definition contradicts the Why signature then fails on `conflicting types`; without the word it compiles alone and the divergence passes.
 
 The word is opt-in and covers the sidecars only: the emitted `unit.c` calls from the same source. `why check` calls no `cc`, so it cannot carry the word — the header is compared by the C. `--` ends the word: what follows belongs to the program.
+
+### `why test`
+
+The proofs of a directory. A subdirectory is a proof when one of its `.wc` holds a `main` that renders `42` on success; a server, a daemon, or a tool whose `main` renders something else is left aside. The rule is on the shape, not on the directory name.
+
+Each proof is built with `--externs`, then launched from its own directory, as many as there are processors. The deadline is 30 seconds: it bounds the launched process and its children, not the C compilation. The report line carries the name, the exit code, then the name the source gives that code with `if e == error("word") { return n }`; `42` reads `ok`. The report ends with the count of failures, then the duration. `--list` only names the proofs, compiling nothing. `--junit` writes the JUnit report, where the case of a build that fails carries the whole diagnostic.
+
+```
+$ why test f4kvs-why
+sondepromesse      42  ok
+verif              42  ok
+verifcles          42  ok
+verifclesst        42  ok
+verifcleswal       42  ok
+veriffic           42  ok
+verifhttp          42  ok
+verifjson          42  ok
+verifmoteur        42  ok
+verifmoteurcles    42  ok
+verifsst           42  ok
+verifwal           42  ok
+12 proofs: none fail (0.81 s)
+```
+
+The exit code of the command is `0` when every proof passes, `1` otherwise. The example is what the command renders on the `f4kvs-why` repository under a `fr` locale; without it the count reads `12 épreuves : aucune échoue`.
 
 ### `why play`
 

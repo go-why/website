@@ -9,6 +9,19 @@ description: "Les versions de Why, ce qui a changé dans chacune."
 
 ## Non publié
 
+- Paquet : la première lettre commande le champ comme elle commande la fonction.
+  Un champ ou une méthode minuscule d'un type exporté reste dans le paquet qui le
+  déclare : `secret : minuscule, pas visible hors du paquet`, le message d'une
+  fonction minuscule. Les épreuves `import/champ` et `import/champ_refus` portent
+  les deux côtés, et la page `Minuscule` du tour montre les trois diagnostics.
+- Commande : `why test [--list] [--junit] [répertoire] [--] [filtres]`. Un
+  sous-répertoire est une épreuve quand l'un de ses `.wc` porte un `main` qui rend
+  42 sur le succès ; la règle porte sur la forme, pas sur le nom du répertoire.
+  Chaque épreuve est construite avec `--externs`, puis lancée depuis son propre
+  répertoire, au nombre des processeurs, échéance 30 secondes sur le processus et
+  ses fils. La ligne du rapport porte le nom que la source donne au code par
+  `if e == error("mot") { return n }` ; `42` se lit `ok`. `--junit` écrit le
+  rapport JUnit. Le paquet est `internal/essai`.
 - Syntaxe : les entiers signés tournent. `+`, `-`, `*` et l'unaire rendent le mot
   qui porte le reste de la division par deux élevé à la largeur du mot : `cc` est
   appelé avec `-fwrapv`. Un dépassement n'est pas une panne.
@@ -19,6 +32,12 @@ description: "Les versions de Why, ce qui a changé dans chacune."
   `Solde`.
 - Référence : les pages Valeurs, Mémoire et Concurrence reprennent les phrases de
   la spec écrites dans v0.1.2.
+- Livre : le chapitre 41 apprend `why test` — la forme de l'épreuve, le nom que la
+  source donne à un code, `--list`, les filtres, `--junit`, la panne hôte. Les
+  chapitres 02 et 04 et l'annexe D nomment les huit commandes. Les deux langues.
+- Livre : le chapitre 06 dit la règle du champ et de la méthode, dans les deux
+  langues. Un `Makefile` et un `header.tex` rendent les deux PDF de façon
+  reproductible.
 
 ## v0.1.2
 
