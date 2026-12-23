@@ -152,6 +152,18 @@ BLOG = (
            "The two ports in Why against their originals, in one table: the source, the "
            "performance, the binaries, then what the measurement does not let one read.",
            "published"),
+    Source("fr", "une-descente-a-un-fils.md", "", 64,
+           ROOT / "blog" / "2026-12-une-descente-a-un-fils.md",
+           "Le démon nmcd en Why face au Go dont il est tiré, sur une seule pièce : la "
+           "descente d'un arbre de 40 201 entrées. Soixante-treize millisecondes contre "
+           "cent-cinq, et le fan-out qu'on a mesuré avant de ne pas faire.",
+           "published"),
+    Source("en", "une-descente-a-un-fils.md", "", 64,
+           ROOT / "blog" / "2026-12-une-descente-a-un-fils-en.md",
+           "The nmcd daemon in Why against the Go it came from, on one piece only: the "
+           "descent through a tree of 40,201 entries. Seventy-three milliseconds against "
+           "a hundred and five, and the fan-out we measured before not taking it.",
+           "published"),
 )
 
 # Les chapitres de référence portent 100 + le numéro de la section de why.md.
@@ -164,7 +176,7 @@ REF = 100
 
 # Le journal des versions. Le dépôt n'en tient qu'un, en français : la page
 # anglaise n'existe pas, la bascule de langue retombe sur /en/.
-# Il ferme la liste — on le consulte, on ne le lit pas. Le cran 64 reste libre.
+# Il ferme la liste — on le consulte, on ne le lit pas.
 JOURNAL = (
     Source("fr", "changelog.md", "", 66, ROOT / "CHANGELOG.md",
            "Les versions de Why, ce qui a changé dans chacune.", "published"),

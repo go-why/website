@@ -17,7 +17,9 @@ Le fil est celui du système. Why n'a pas d'ordonnanceur : le plafond reste celu
 
 > `c.send(v)` rend `error`. La file pleine bloque. `nil` veut dire que `v` est entré. `c.receive()` rend `(T, error)`. La file vide bloque.
 
-> L'élément d'un canal est un `int`, un `bool`, un `u8`, un `chan`, une `entree`, une `sortie`, ou un struct dont chaque champ est dans cette liste. Un autre élément — une `string`, une `error`, une tranche, une map, un pointeur ou une interface — est `pas dans cette version`. L'envoi copie un `int`, un `bool` ou un `u8`. Il déplace une garde. Un struct se traite champ par champ.
+> L'élément d'un canal est un `int`, un `bool`, un `u8`, une `string`, une `[]u8`, un `chan`, une `entree`, une `sortie`, ou un struct. Un autre élément — une `error`, une tranche d'un autre élément, une map, un pointeur ou une interface — est `pas dans cette version`. L'envoi copie un `int`, un `bool` ou un `u8`. Il déplace une garde. Un struct se traite champ par champ, et chaque champ est dans cette liste sans être une `string` ni une `[]u8`.
+
+> `string` et `[]u8` sont l'élément lui-même. Un struct qui en porte une en champ est `pas dans cette version` : un champ se copie à plat, et le receveur tiendrait un pointeur dans l'arène de l'envoyeur. L'envoi copie les octets dans un stockage que le canal possède ; l'arène de l'envoyeur n'est pas touchée. La réception les recopie dans l'arène du fil qui reçoit.
 
 > `p := freeze(x)` déplace `x`. `freeze` marque le stockage. Une écriture qui atteint ce stockage est `freeze`.
 

@@ -9,6 +9,19 @@ description: "Les versions de Why, ce qui a changé dans chacune."
 
 ## Non publié
 
+- Canal : une `string` et une `[]u8` sont un élément de canal. L'envoi copie les
+  octets dans un stockage que le canal possède, la réception les recopie dans
+  l'arène du fil qui reçoit ; une tranche reçue ne pointe jamais dans le
+  stockage d'un autre fil. Les deux sont l'élément lui-même : un struct qui en
+  porte une en champ reste `pas dans cette version`, parce qu'un champ se copie
+  à plat. Épreuve `canal_octets`, code de sortie 42.
+- Tour : les pages `Texte` et `Plat`, après `Sélection` et `Verrou`. Le chapitre
+  Canaux en compte dix. `Texte` mue la source du fil après l'envoi ; `Plat` rend
+  le refus d'un struct qui porte une `string` en champ.
+- Défi : le niveau `15-texte`, dans l'acte I. Un canal de `string` qu'un fil
+  remplit et que le parent marche octet par octet : `==` compare l'en-tête, pas
+  les octets. Le dossier `defi/pur/15-texte` porte l'énoncé ; les quinze défis
+  rendent `42`.
 - Paquet : la première lettre commande le champ comme elle commande la fonction.
   Un champ ou une méthode minuscule d'un type exporté reste dans le paquet qui le
   déclare : `secret : minuscule, pas visible hors du paquet`, le message d'une
