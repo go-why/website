@@ -7,7 +7,7 @@ description: "Les versions de Why, ce qui a changé dans chacune."
 
 # Changelog
 
-## Non publié
+## v0.1.3
 
 - Canal : une `string` et une `[]u8` sont un élément de canal. L'envoi copie les
   octets dans un stockage que le canal possède, la réception les recopie dans
